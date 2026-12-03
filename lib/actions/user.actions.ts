@@ -7,7 +7,7 @@ import { USER_COLUMNS, createAdminClient, createSessionClient } from '../supabas
 import { createBankAccount, getCurrentUser, getUserInfo } from '../data';
 import { encryptId, extractCustomerIdFromUrl, parseStringify } from '../utils';
 import { plaidClient } from '../plaid';
-import { addFundingSource, createDwollaCustomer } from '../dwolla';
+import { addFundingSource, createDwollaCustomer, dwollaErrorToField } from '../dwolla';
 
 // Every export here is a server action the browser can call with any arguments.
 // Each one works only on the signed-in user from the session cookie.
@@ -26,14 +26,18 @@ export const signUp = async ({
   password,
   ssn,
   ...userData
-}: SignUpParams): Promise<User | { error: string }> => {
+}: SignUpParams): Promise<SignUpResult> => {
   const { email, firstName, lastName, address1, city, state, postalCode, dateOfBirth } = userData;
   const supabase = await createSessionClient();
   const admin = createAdminClient();
 
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) return { error: error.message };
-  if (!data.user) return { error: 'Error creating user' };
+  if (!data.user) return { error: "We couldn't create your account. Try again in a minute." };
+  // With email confirmation on, Supabase answers a taken email with a placeholder user instead of an error.
+  if (data.user.identities?.length === 0) {
+    return { error: 'An account with this email already exists. Sign in instead.', field: 'email' };
+  }
 
   try {
     // The SSN is only sent to Dwolla for identity verification; it is never stored.
@@ -60,14 +64,15 @@ export const signUp = async ({
     if (dbError) throw dbError;
 
     // Email confirmation is on in the Supabase project: no session until the user confirms.
-    if (!data.session) return { error: 'Check your email to confirm your account, then sign in.' };
+    if (!data.session) return { notice: `We sent a confirmation link to ${email}. Open it, then sign in.` };
 
     return newUser as unknown as User;
   } catch (error) {
     console.error('Error signing up', error);
     // Roll back the auth user so the same email can sign up again.
     await admin.auth.admin.deleteUser(data.user.id);
-    return { error: (error as { message?: string })?.message || 'Error signing up' };
+    // Never show raw service errors; Dwolla's validation messages are written for people, the rest are not.
+    return dwollaErrorToField(error) ?? { error: "We couldn't create your account. Check your details and try again." };
   }
 };
 
@@ -142,6 +147,7 @@ export const exchangePublicToken = async ({ publicToken }: exchangePublicTokenPr
 
     return { publicTokenExchange: 'complete' };
   } catch (error) {
-    console.error('An error occurred while exchanging the public token:', error);
+    // Plaid's AxiosError hides the reason; response.data holds error_code and error_message.
+    console.error('An error occurred while exchanging the public token:', (error as { response?: { data?: unknown } })?.response?.data ?? error);
   }
 };

@@ -18,14 +18,14 @@ export default async function RootLayout({
         Skip to main content
       </a>
       <Sidebar user={loggedIn} />
-      <div className="flex size-full flex-col">
+      <div className="flex size-full min-w-0 flex-col">
         <header className="root-layout">
           <Image src={'/icons/logo.svg'} alt="Tidewell" width={30} height={30} />
           <div className="max-lg:block hidden">
             <MobileNav user={loggedIn} />
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 outline-none">
+        <main id="main-content" tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 outline-none">
           {children}
         </main>
       </div>

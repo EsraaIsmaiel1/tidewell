@@ -194,3 +194,11 @@ export const authFormSchema = (type: string) =>
     email: z.string().email(),
     password: z.string().min(8),
   });
+
+// Clamps the page into range so a stale ?page= never shows an empty table.
+export function paginate<T>(items: T[], page: number, perPage = 10) {
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  const currentPage = Math.min(Math.max(1, Math.floor(page) || 1), totalPages);
+  const pageItems = items.slice((currentPage - 1) * perPage, currentPage * perPage);
+  return { pageItems, totalPages, currentPage };
+}

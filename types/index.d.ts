@@ -20,6 +20,10 @@ declare type SignUpParams = {
   password: string;
 };
 
+declare type SignUpField = Exclude<keyof SignUpParams, 'password'>;
+
+declare type SignUpResult = User | { error: string; field?: SignUpField } | { notice: string };
+
 declare type LoginUser = {
   email: string;
   password: string;
@@ -176,6 +180,7 @@ declare interface AuthFormProps {
 
 declare interface BankDropdownProps {
   accounts: Account[];
+  selectedId?: string;
   setValue?: UseFormSetValue<any>;
   otherStyles?: string;
 }
@@ -199,7 +204,7 @@ declare interface FooterProps {
 declare interface RightSidebarProps {
   user: User;
   transactions: Transaction[];
-  banks: Bank[] & Account[];
+  banks: Account[];
 }
 
 declare interface SidebarProps {

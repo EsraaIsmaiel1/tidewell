@@ -16,35 +16,38 @@ import { formUrlQuery, formatAmount } from "@/lib/utils";
 
 export const BankDropdown = ({
   accounts = [],
+  selectedId,
   setValue,
   otherStyles,
 }: BankDropdownProps) => {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [selected, setSeclected] = useState(accounts[0]);
+  const [selected, setSelected] = useState(
+    accounts.find((account) => account.bankRecordId === selectedId) ?? accounts[0]
+  );
 
   const handleBankChange = (id: string) => {
     const account = accounts.find((account) => account.bankRecordId === id)!;
 
-    setSeclected(account);
-    const newUrl = formUrlQuery({
-      params: searchParams.toString(),
-      key: "id",
-      value: id,
-    });
-    router.push(newUrl, { scroll: false });
+    setSelected(account);
 
     if (setValue) {
-      setValue("senderBank", id);
+      // Inside a form: just record the choice.
+      setValue("senderBank", id, { shouldValidate: true });
+    } else {
+      // Page-level picker: the selected bank lives in the URL (?id=), and the page resets to 1.
+      const newUrl = formUrlQuery({ params: searchParams.toString(), key: "id", value: id });
+      router.push(newUrl.replace(/([?&])page=[^&]*&?/, "$1").replace(/[?&]$/, ""), { scroll: false });
     }
   };
 
   return (
     <Select
-      defaultValue={selected.id}
+      defaultValue={selected.bankRecordId}
       onValueChange={(value) => handleBankChange(value)}
     >
       <SelectTrigger
+        aria-label={`Bank account: ${selected.name}`}
         className={`flex w-full bg-surface gap-3 md:w-[300px] ${otherStyles}`}
       >
         <Image
