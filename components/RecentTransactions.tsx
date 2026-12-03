@@ -8,16 +8,13 @@ import { BankTabItem } from './BankTabItem';
 import { Pagination } from './Pagination';
 import TransactionsTable from './TransactionsTable';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-
-const ROWS_PER_PAGE = 10;
+import { paginate } from '@/lib/utils';
 
 const RecentTransactions = ({ accounts, transactions = [], bankRecordId, page = 1 }: RecentTransactionsProps) => {
   const router = useRouter();
   const selected = accounts.find((account) => account.bankRecordId === bankRecordId);
 
-  const totalPages = Math.max(1, Math.ceil(transactions.length / ROWS_PER_PAGE));
-  const currentPage = Math.min(Math.max(1, page), totalPages);
-  const pageTransactions = transactions.slice((currentPage - 1) * ROWS_PER_PAGE, currentPage * ROWS_PER_PAGE);
+  const { pageItems: pageTransactions, totalPages, currentPage } = paginate(transactions, page);
 
   return (
     <section className="recent-transactions" aria-labelledby="recent-transactions-title">

@@ -1,5 +1,5 @@
 import HeaderBox from '@/components/HeaderBox';
-import PlaidLink from '@/components/PlaidLink';
+import LinkBankPrompt from '@/components/LinkBankPrompt';
 import RecentTransactions from '@/components/RecentTransactions';
 import RightSidebar from '@/components/RightSidebar';
 import TotalBalanceBox from '@/components/TotalBalanceBox';
@@ -46,13 +46,7 @@ const Home = async ({ searchParams }: SearchParamProps) => {
             We couldn&apos;t load your accounts. Try again in a minute.
           </p>
         ) : !selected ? (
-          <section className="flex flex-col items-start gap-4 rounded-xl border border-gray-200 bg-tide-25 p-6">
-            <h2 className="header-2">Link your first bank</h2>
-            <p className="text-16 text-gray-600">
-              Connect a bank account to see your balances and recent transactions here.
-            </p>
-            <PlaidLink variant="primary" />
-          </section>
+          <LinkBankPrompt text="Connect a bank account to see your balances and recent transactions here." />
         ) : (
           <RecentTransactions
             accounts={accountsData}

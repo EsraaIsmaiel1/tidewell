@@ -176,6 +176,7 @@ declare interface AuthFormProps {
 
 declare interface BankDropdownProps {
   accounts: Account[];
+  selectedId?: string;
   setValue?: UseFormSetValue<any>;
   otherStyles?: string;
 }

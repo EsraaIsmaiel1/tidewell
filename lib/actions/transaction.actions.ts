@@ -9,13 +9,14 @@ import { decryptId } from '../utils';
 
 const transferSchema = z.object({
   senderBankId: z.string().uuid(),
-  sharableId: z.string().min(8).max(200),
+  sharableId: z.string().trim().min(8).max(200),
   amount: z
     .string()
     .trim()
     .regex(/^\d{1,7}(\.\d{1,2})?$/, 'Enter an amount like 25.00')
     .refine((value) => Number(value) > 0, 'Enter an amount greater than zero'),
-  name: z.string().trim().min(1).max(200),
+  // The note is optional; history rows need a label, so a blank note becomes "Transfer".
+  name: z.string().trim().max(200).transform((note) => note || 'Transfer'),
   email: z.string().trim().email(),
 });
 

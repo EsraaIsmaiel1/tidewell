@@ -2,11 +2,12 @@ import { formatAmount } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
+import Copy from './Copy';
 
 const BankCard = ({ account, userName, showBalance = true }: CreditCardProps) => {
   return (
     <div className="flex flex-col">
-      <Link href="/" className="bank-card">
+      <Link href={`/transaction-history?id=${account.bankRecordId}`} className="bank-card">
         <div className="bank-card_content">
           <div>
             <p className="text-16 font-semibold text-white">{account.name || userName}</p>
@@ -48,7 +49,7 @@ const BankCard = ({ account, userName, showBalance = true }: CreditCardProps) =>
         />
       </Link>
 
-      {/* COPY */}
+      {showBalance && account.sharableId && <Copy title={account.sharableId} />}
     </div>
   );
 };
