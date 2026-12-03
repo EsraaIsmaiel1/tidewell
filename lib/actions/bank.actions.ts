@@ -84,7 +84,7 @@ export const getAccount = async ({ bankRecordId }: getAccountProps) => {
       (transferData: Transaction) => ({
         id: transferData.id,
         name: transferData.name!,
-        amount: transferData.amount!,
+        amount: Number(transferData.amount),
         date: transferData.createdAt,
         paymentChannel: transferData.channel,
         category: transferData.category,
@@ -168,11 +168,12 @@ const getTransactions = async ({
         id: transaction.transaction_id,
         name: transaction.name,
         paymentChannel: transaction.payment_channel,
-        type: transaction.payment_channel,
+        // Plaid reports money leaving the account as a positive amount.
+        type: transaction.amount > 0 ? "debit" : "credit",
         accountId: transaction.account_id,
-        amount: transaction.amount,
+        amount: Math.abs(transaction.amount),
         pending: transaction.pending,
-        category: transaction.category ? transaction.category[0] : "",
+        category: transaction.category?.[0] ?? "Other",
         date: transaction.date,
         image: transaction.logo_url ?? "",
       })));

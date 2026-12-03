@@ -4,7 +4,7 @@ import CountUp from 'react-countup';
 const AnimatedCounter = ({ amount }: { amount: number }) => {
   return (
     <div className="w-full">
-      <CountUp decimals={2} decimal="," end={amount} prefix="$" />
+      <CountUp decimals={2} decimal="." separator="," end={amount} prefix="$" />
     </div>
   );
 };

@@ -10,9 +10,9 @@ const BankCard = ({ account, userName, showBalance = true }: CreditCardProps) =>
         <div className="bank-card_content">
           <div>
             <p className="text-16 font-semibold text-white">{account.name || userName}</p>
-            <p className="font-display font-black text-white">
-              {formatAmount(account.currentBalance)}
-            </p>
+            {showBalance && (
+              <p className="font-display font-black text-white">{formatAmount(account.currentBalance)}</p>
+            )}
           </div>
 
           <article className="flex flex-col gap-2">
@@ -23,7 +23,7 @@ const BankCard = ({ account, userName, showBalance = true }: CreditCardProps) =>
             <p className="text-14 font-semibold tracking-[1.1px] text-white">
               <span aria-hidden="true">●●●● ●●●● ●●●● </span>
               <span className="sr-only">Card ending in </span>
-              <span className="text-16">1234</span>
+              <span className="text-16">{account.mask}</span>
             </p>
           </article>
         </div>
