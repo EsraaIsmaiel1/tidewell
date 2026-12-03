@@ -1,7 +1,10 @@
 import type { Config } from 'tailwindcss';
 
+// Reads an `R G B` channel variable so opacity modifiers like bg-tide-25/20 keep working.
+const v = (name: string) => `rgb(var(--color-${name}) / <alpha-value>)`;
+
 const config = {
-  darkMode: ['class', 'media'],
+  darkMode: 'media',
   content: [
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -20,60 +23,80 @@ const config = {
       },
     },
     extend: {
+      // Colors that change between light and dark mode are CSS variables set in app/globals.css.
       colors: {
         fill: {
           1: 'rgba(255, 255, 255, 0.10)',
         },
-        bankGradient: '#0179FE',
+        surface: v('surface'),
+        // Semantic tokens that the shadcn/ui primitives (components/ui) reference.
+        primary: { DEFAULT: '#0D7F6D', foreground: '#FFFFFF' },
+        secondary: { DEFAULT: v('tide-50'), foreground: v('tide-900') },
+        accent: { DEFAULT: v('tide-25'), foreground: v('tide-900') },
+        destructive: { DEFAULT: v('destructive'), foreground: '#FFFFFF', tint: v('destructive-tint') },
+        muted: { DEFAULT: v('gray-100'), foreground: v('gray-500') },
+        popover: { DEFAULT: v('surface'), foreground: v('black-1') },
+        background: v('surface'),
+        foreground: v('black-1'),
+        input: v('gray-400'), // 3:1 or more against the surface in both modes
+        ring: v('tide-700'),
+        // Tidewell brand palette (see BRAND.md). 500 and 600 are fills that stay the same in dark mode.
+        tide: {
+          25: v('tide-25'),
+          50: v('tide-50'),
+          100: v('tide-100'),
+          200: '#7FD8C4',
+          500: '#17A38A',
+          600: '#0D7F6D',
+          700: v('tide-700'),
+          900: v('tide-900'),
+        },
+        coral: {
+          100: '#FFE4DC',
+          500: '#FF7759',
+          600: '#E85C3E',
+        },
+        sand: v('sand'),
         indigo: {
           500: '#6172F3',
           700: '#3538CD',
         },
         success: {
-          25: '#F6FEF9',
-          50: '#ECFDF3',
-          100: '#D1FADF',
-          600: '#039855',
-          700: '#027A48',
-          900: '#054F31',
+          25: v('success-25'),
+          50: v('success-50'),
+          100: v('success-100'),
+          600: v('success-600'),
+          700: v('success-700'),
+          900: v('success-900'),
         },
         pink: {
-          25: '#FEF6FB',
-          100: '#FCE7F6',
+          25: v('pink-25'),
+          100: v('pink-100'),
           500: '#EE46BC',
-          600: '#DD2590',
-          700: '#C11574',
-          900: '#851651',
-        },
-        blue: {
-          25: '#F5FAFF',
-          100: '#D1E9FF',
-          500: '#2E90FA',
-          600: '#1570EF',
-          700: '#175CD3',
-          900: '#194185',
-        },
-        sky: {
-          1: '#F3F9FF',
+          600: v('pink-600'),
+          700: v('pink-700'),
+          900: v('pink-900'),
         },
         black: {
-          1: '#00214F',
-          2: '#344054',
+          1: v('black-1'), // Harbor: headings and wordmark
+          2: v('black-2'),
         },
         gray: {
-          25: '#FCFCFD',
-          200: '#EAECF0',
-          300: '#D0D5DD',
-          500: '#667085',
-          600: '#475467',
-          700: '#344054',
-          900: '#101828',
+          25: v('gray-25'),
+          100: v('gray-100'),
+          200: v('gray-200'),
+          300: v('gray-300'),
+          400: v('gray-400'),
+          500: v('gray-500'),
+          600: v('gray-600'),
+          700: v('gray-700'),
+          900: v('gray-900'),
         },
       },
       backgroundImage: {
-        'bank-gradient': 'linear-gradient(90deg, #0179FE 0%, #4893FF 100%)',
+        'brand-gradient': 'linear-gradient(120deg, #0A5F53 0%, #0D7F6D 100%)',
         'gradient-mesh': "url('/icons/gradient-mesh.svg')",
-        'bank-green-gradient': 'linear-gradient(90deg, #01797A 0%, #489399 100%)',
+        'harbor-gradient': 'linear-gradient(120deg, #0B2530 0%, #1E4E5C 100%)',
       },
       boxShadow: {
         form: '0px 1px 2px 0px rgba(16, 24, 40, 0.05)',
@@ -84,7 +107,7 @@ const config = {
       },
       fontFamily: {
         inter: 'var(--font-inter)',
-        'ibm-plex-serif': 'var(--font-ibm-plex-serif)',
+        display: 'var(--font-display)',
       },
       keyframes: {
         'accordion-down': {

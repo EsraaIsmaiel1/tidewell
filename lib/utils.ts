@@ -94,10 +94,10 @@ export function getAccountTypeColors(type: AccountTypes) {
   switch (type) {
     case 'depository':
       return {
-        bg: 'bg-blue-25',
-        lightBg: 'bg-blue-100',
-        title: 'text-blue-900',
-        subText: 'text-blue-700',
+        bg: 'bg-tide-25',
+        lightBg: 'bg-tide-100',
+        title: 'text-tide-900',
+        subText: 'text-tide-700',
       };
 
     case 'credit':
@@ -110,10 +110,10 @@ export function getAccountTypeColors(type: AccountTypes) {
 
     default:
       return {
-        bg: 'bg-green-25',
-        lightBg: 'bg-green-100',
-        title: 'text-green-900',
-        subText: 'text-green-700',
+        bg: 'bg-success-25',
+        lightBg: 'bg-success-100',
+        title: 'text-success-900',
+        subText: 'text-success-700',
       };
   }
 }

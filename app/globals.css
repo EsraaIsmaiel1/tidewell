@@ -8,6 +8,107 @@
     padding: 0;
     box-sizing: border-box;
   }
+
+  /* Theme colors as R G B channels (see tailwind.config.ts). Dark values follow the system setting. */
+  :root {
+    --color-surface: 255 255 255; /* #FFFFFF */
+    --color-sand: 250 246 239; /* #FAF6EF */
+    --color-black-1: 11 37 48; /* #0B2530 */
+    --color-black-2: 58 74 84; /* #3A4A54 */
+    --color-gray-25: 252 252 253; /* #FCFCFD */
+    --color-gray-100: 242 244 247; /* #F2F4F7 */
+    --color-gray-200: 234 236 240; /* #EAECF0 */
+    --color-gray-300: 208 213 221; /* #D0D5DD */
+    --color-gray-400: 125 135 153; /* #7D8799 */
+    --color-gray-500: 102 112 133; /* #667085 */
+    --color-gray-600: 71 84 103; /* #475467 */
+    --color-gray-700: 52 64 84; /* #344054 */
+    --color-gray-900: 16 24 40; /* #101828 */
+    --color-tide-25: 241 250 248; /* #F1FAF8 */
+    --color-tide-50: 224 244 239; /* #E0F4EF */
+    --color-tide-100: 191 232 223; /* #BFE8DF */
+    --color-tide-700: 11 107 93; /* #0B6B5D */
+    --color-tide-900: 10 63 56; /* #0A3F38 */
+    --color-success-25: 246 254 249; /* #F6FEF9 */
+    --color-success-50: 236 253 243; /* #ECFDF3 */
+    --color-success-100: 209 250 223; /* #D1FADF */
+    --color-success-600: 3 152 85; /* #039855 */
+    --color-success-700: 2 122 72; /* #027A48 */
+    --color-success-900: 5 79 49; /* #054F31 */
+    --color-pink-25: 254 246 251; /* #FEF6FB */
+    --color-pink-100: 252 231 246; /* #FCE7F6 */
+    --color-pink-600: 221 37 144; /* #DD2590 */
+    --color-pink-700: 193 21 116; /* #C11574 */
+    --color-pink-900: 133 22 81; /* #851651 */
+    --color-destructive: 180 35 24; /* #B42318 */
+    --color-destructive-tint: 255 251 250; /* #FFFBFA */
+
+    color-scheme: light dark;
+    accent-color: #0D7F6D;
+    /* Thumb vs track contrast stays above 3:1 in both modes */
+    scrollbar-color: rgb(var(--color-gray-500)) transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-surface: 19 35 42; /* #13232A */
+      --color-sand: 16 38 43; /* #10262B */
+      --color-black-1: 241 245 246; /* #F1F5F6 */
+      --color-black-2: 197 208 212; /* #C5D0D4 */
+      --color-gray-25: 14 26 31; /* #0E1A1F */
+      --color-gray-100: 27 44 51; /* #1B2C33 */
+      --color-gray-200: 36 54 62; /* #24363E */
+      --color-gray-300: 51 70 79; /* #33464F */
+      --color-gray-400: 107 127 136; /* #6B7F88 */
+      --color-gray-500: 147 163 170; /* #93A3AA */
+      --color-gray-600: 169 182 188; /* #A9B6BC */
+      --color-gray-700: 197 208 212; /* #C5D0D4 */
+      --color-gray-900: 238 243 244; /* #EEF3F4 */
+      --color-tide-25: 16 41 42; /* #10292A */
+      --color-tide-50: 18 49 47; /* #12312F */
+      --color-tide-100: 22 64 57; /* #164039 */
+      --color-tide-700: 94 211 187; /* #5ED3BB */
+      --color-tide-900: 191 237 226; /* #BFEDE2 */
+      --color-success-25: 15 36 25; /* #0F2419 */
+      --color-success-50: 18 48 31; /* #12301F */
+      --color-success-100: 20 58 37; /* #143A25 */
+      --color-success-600: 74 222 128; /* #4ADE80 */
+      --color-success-700: 108 233 166; /* #6CE9A6 */
+      --color-success-900: 209 250 223; /* #D1FADF */
+      --color-pink-25: 42 18 34; /* #2A1222 */
+      --color-pink-100: 58 22 48; /* #3A1630 */
+      --color-pink-600: 246 112 199; /* #F670C7 */
+      --color-pink-700: 247 168 219; /* #F7A8DB */
+      --color-pink-900: 252 231 246; /* #FCE7F6 */
+      --color-destructive: 253 162 155; /* #FDA29B */
+      --color-destructive-tint: 42 20 20; /* #2A1414 */
+
+      accent-color: #5ED3BB;
+    }
+  }
+
+  body {
+    line-height: 1.5;
+    color: rgb(var(--color-black-1));
+    background-color: rgb(var(--color-surface));
+  }
+
+  ::selection {
+    background-color: rgb(var(--color-tide-100));
+    color: rgb(var(--color-tide-900));
+  }
+
+  /* Brand focus ring for links and anything without its own focus style */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-tide-700));
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 }
 
 @layer utilities {
@@ -31,31 +132,12 @@
     -webkit-backdrop-filter: blur(4px);
   }
 
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 3px;
-    height: 3px;
-    border-radius: 2px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: #dddddd;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #5c5c7b;
-    border-radius: 50px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #7878a3;
+  .custom-scrollbar {
+    scrollbar-color: #0D7F6D rgb(var(--color-tide-50));
   }
 
   .input-class {
-    @apply text-16 placeholder:text-16 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-500;
-  }
-
-  .sheet-content button {
-    @apply focus:ring-0 focus-visible:ring-transparent focus:ring-offset-0 focus-visible:ring-offset-0 focus-visible:outline-none focus-visible:border-none !important;
+    @apply text-16 placeholder:text-16 rounded-lg border border-gray-400 text-gray-900 placeholder:text-gray-500;
   }
 
   .text14_padding10 {
@@ -71,52 +153,52 @@
   }
 
   .text-10 {
-    @apply text-[10px] leading-[14px];
+    @apply text-[0.625rem] leading-[0.875rem];
   }
 
   .text-12 {
-    @apply text-[12px] leading-[16px];
+    @apply text-[0.75rem] leading-[1rem];
   }
 
   .text-14 {
-    @apply text-[14px] leading-[20px];
+    @apply text-[0.875rem] leading-[1.25rem];
   }
 
   .text-16 {
-    @apply text-[16px] leading-[24px];
+    @apply text-[1rem] leading-[1.5rem];
   }
 
   .text-18 {
-    @apply text-[18px] leading-[22px];
+    @apply text-[1.125rem] leading-[1.375rem];
   }
 
   .text-20 {
-    @apply text-[20px] leading-[24px];
+    @apply text-[1.25rem] leading-[1.5rem];
   }
 
   .text-24 {
-    @apply text-[24px] leading-[30px];
+    @apply text-[1.5rem] leading-[1.875rem];
   }
 
   .text-26 {
-    @apply text-[26px] leading-[32px];
+    @apply text-[1.625rem] leading-[2rem];
   }
 
   .text-30 {
-    @apply text-[30px] leading-[38px];
+    @apply text-[1.875rem] leading-[2.375rem];
   }
 
   .text-36 {
-    @apply text-[36px] leading-[44px];
+    @apply text-[2.25rem] leading-[2.75rem];
   }
 
   /* Home */
   .home {
-    @apply no-scrollbar flex w-full flex-row max-xl:max-h-screen max-xl:overflow-y-scroll;
+    @apply flex w-full flex-row max-xl:max-h-screen max-xl:overflow-y-auto;
   }
 
   .home-content {
-    @apply no-scrollbar flex w-full flex-1 flex-col gap-8 px-5 sm:px-8 py-7 lg:py-12 xl:max-h-screen xl:overflow-y-scroll;
+    @apply flex w-full flex-1 flex-col gap-8 px-5 sm:px-8 py-7 lg:py-12 xl:max-h-screen xl:overflow-y-auto;
   }
 
   .home-header {
@@ -161,7 +243,7 @@
 
   /* Right sidebar */
   .right-sidebar {
-    @apply no-scrollbar hidden h-screen max-h-screen flex-col border-l border-gray-200 xl:flex w-[355px] xl:overflow-y-scroll !important;
+    @apply hidden h-screen max-h-screen flex-col border-l border-gray-200 xl:flex w-[355px] xl:overflow-y-auto !important;
   }
 
   .profile-banner {
@@ -173,7 +255,7 @@
   }
 
   .profile-img {
-    @apply flex-center absolute -top-8 size-24 rounded-full bg-gray-100 border-8 border-white p-2 shadow-profile;
+    @apply flex-center absolute -top-8 size-24 rounded-full bg-gray-100 border-8 border-surface p-2 shadow-profile;
   }
 
   .profile-details {
@@ -207,11 +289,11 @@
   }
 
   .transactions-account {
-    @apply flex flex-col justify-between gap-4 rounded-lg border-y bg-blue-600 px-4 py-5 md:flex-row;
+    @apply flex flex-col justify-between gap-4 rounded-lg border-y bg-tide-600 px-4 py-5 md:flex-row;
   }
 
   .transactions-account-balance {
-    @apply flex-center flex-col gap-2 rounded-md bg-blue-25/20 px-4 py-2 text-white;
+    @apply flex-center flex-col gap-2 rounded-md bg-tide-25/20 px-4 py-2 text-white;
   }
 
   .header-box {
@@ -228,20 +310,20 @@
 
   /* Bank Card */
   .bank-card {
-    @apply relative flex h-[190px] w-full max-w-[320px] justify-between rounded-[20px] border border-white bg-bank-gradient shadow-creditCard backdrop-blur-[6px];
+    @apply relative flex min-h-[190px] w-full max-w-[320px] justify-between rounded-[20px] border border-white bg-brand-gradient shadow-creditCard backdrop-blur-[6px];
   }
 
   .bank-card_content {
-    @apply relative z-10 flex size-full max-w-[228px] flex-col justify-between rounded-l-[20px] bg-gray-700 bg-bank-gradient px-5 pb-4 pt-5;
+    @apply relative z-10 flex size-full max-w-[228px] flex-col justify-between rounded-l-[20px] bg-brand-gradient px-5 pb-4 pt-5;
   }
 
   .bank-card_icon {
-    @apply flex size-full flex-1 flex-col items-end justify-between rounded-r-[20px] bg-bank-gradient bg-cover bg-center bg-no-repeat py-5 pr-5;
+    @apply flex size-full flex-1 flex-col items-end justify-between rounded-r-[20px] bg-brand-gradient bg-cover bg-center bg-no-repeat py-5 pr-5;
   }
 
   /* Bank Info */
   .bank-info {
-    @apply gap-[18px] flex p-4 transition-all border bg-blue-25 border-transparent;
+    @apply gap-[18px] flex p-4 transition-all border bg-tide-25 border-transparent;
   }
 
   /* Category Badge */
@@ -264,11 +346,11 @@
 
   /* PlaidLink */
   .plaidlink-primary {
-    @apply text-16 rounded-lg border border-bankGradient bg-bank-gradient font-semibold text-white shadow-form;
+    @apply text-16 rounded-lg border border-tide-600 bg-brand-gradient font-semibold text-white shadow-form;
   }
 
   .plaidlink-ghost {
-    @apply flex cursor-pointer items-center justify-center gap-3 rounded-lg px-3 py-7 hover:bg-white lg:justify-start;
+    @apply flex cursor-pointer items-center justify-center gap-3 rounded-lg px-3 py-7 hover:bg-surface lg:justify-start;
   }
 
   .plaidlink-default {
@@ -277,7 +359,7 @@
 
   /* Auth */
   .auth-asset {
-    @apply flex h-screen w-full sticky top-0 items-center justify-end bg-sky-1 max-lg:hidden;
+    @apply flex h-screen w-full sticky top-0 items-center justify-end bg-sand max-lg:hidden;
   }
 
   /* Auth Form */
@@ -294,20 +376,20 @@
   }
 
   .form-message {
-    @apply text-12 text-red-500;
+    @apply text-12 text-destructive;
   }
 
   .form-btn {
-    @apply text-16 rounded-lg border border-bankGradient bg-bank-gradient font-semibold text-white shadow-form;
+    @apply text-16 rounded-lg border border-tide-600 bg-brand-gradient font-semibold text-white shadow-form;
   }
 
   .form-link {
-    @apply text-14 cursor-pointer font-medium text-bankGradient;
+    @apply text-14 cursor-pointer font-medium text-tide-700;
   }
 
   /* Payment Transfer */
   .payment-transfer {
-    @apply no-scrollbar flex flex-col overflow-y-scroll bg-gray-25 p-8 md:max-h-screen xl:py-12;
+    @apply flex flex-col overflow-y-auto bg-gray-25 p-8 md:max-h-screen xl:py-12;
   }
 
   .payment-transfer_form-item {
@@ -327,7 +409,7 @@
   }
 
   .payment-transfer_btn {
-    @apply text-14 w-full bg-bank-gradient font-semibold text-white shadow-form !important;
+    @apply text-14 w-full bg-brand-gradient font-semibold text-white shadow-form !important;
   }
 
   /* Root Layout */
@@ -342,7 +424,7 @@
 
   /* Footer */
   .footer {
-    @apply flex cursor-pointer items-center justify-between gap-2 py-6;
+    @apply flex items-center justify-between gap-2 py-6;
   }
 
   .footer_name {
@@ -362,7 +444,7 @@
   }
 
   .footer_image {
-    @apply relative size-5 max-xl:w-full max-xl:flex max-xl:justify-center max-xl:items-center;
+    @apply relative size-6 shrink-0 cursor-pointer max-xl:w-full max-xl:flex max-xl:justify-center max-xl:items-center;
   }
 
   .footer_image-mobile {
@@ -371,15 +453,33 @@
 
   /* Sidebar */
   .sidebar {
-    @apply sticky left-0 top-0 flex h-screen w-fit flex-col justify-between border-r border-gray-200 bg-white pt-8 text-white max-md:hidden sm:p-4 xl:p-6 2xl:w-[355px];
+    @apply sticky left-0 top-0 flex h-screen w-fit flex-col justify-between border-r border-gray-200 bg-surface pt-8 text-white max-md:hidden sm:p-4 xl:p-6 2xl:w-[355px];
   }
 
   .sidebar-logo {
-    @apply 2xl:text-26 font-ibm-plex-serif text-[26px] font-bold text-black-1 max-xl:hidden;
+    @apply text-26 font-display font-bold text-black-1 max-xl:hidden;
   }
 
   .sidebar-link {
     @apply flex gap-3 items-center py-1 md:p-3 2xl:p-4 rounded-lg justify-center xl:justify-start;
+  }
+
+  @media (forced-colors: active) {
+    .sidebar-link[aria-current='page'],
+    .mobile-nav-sheet_close[aria-current='page'] {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold focus:text-tide-700 focus:shadow-profile;
+  }
+
+  /* Gray line icons from public/icons, lightened so they stay visible on dark surfaces */
+  @media (prefers-color-scheme: dark) {
+    .icon-adaptive {
+      filter: brightness(0) invert(0.8);
+    }
   }
 
   .sidebar-label {
