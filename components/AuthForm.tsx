@@ -1,0 +1,229 @@
+'use client';
+import { Button } from '@/components/ui/button';
+import { Form } from '@/components/ui/form';
+import { authFormSchema } from '@/lib/utils';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import CustomInput from './CustomInput';
+import { signIn, signUp } from '@/lib/actions/user.actions';
+import PlaidLink from './PlaidLink';
+
+const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const formSchema = authFormSchema(type);
+
+  // 1. Define your form.
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    setIsLoading(true);
+    setErrorMessage('');
+
+    try {
+      // Sign up with Supabase & create Dwolla customer
+      if (type === 'sign-up') {
+        const userData = {
+          firstName: data.firstName!,
+          lastName: data.lastName!,
+          address1: data.address1!,
+          city: data.city!,
+          state: data.state!,
+          postalCode: data.postalCode!,
+          dateOfBirth: data.dateOfBirth!,
+          ssn: data.ssn!,
+          email: data.email,
+          password: data.password,
+        };
+        const newUser = await signUp(userData);
+        
+        if ('error' in newUser) {
+          setErrorMessage(newUser.error);
+        } else {
+          setUser(newUser);
+        }
+      }
+      if (type === 'sign-in') {
+        const response = await signIn({
+          email: data.email,
+          password: data.password,
+        });
+        
+        if ('error' in response) {
+          setErrorMessage(response.error);
+        } else {
+          router.push('/');
+        }
+      }
+    } catch (error) {
+      console.error(error);
+      setErrorMessage('An unexpected error occurred.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <section className="auth-form">
+      <header className="flex flex-col gap-5 md:gap-8">
+        <Link href="/" className="cursor-pointer flex items-center gap-1">
+          <Image src="/icons/logo.svg" width={34} height={34} alt="" />
+          <span className="text-26 font-display font-bold text-black-1">Tidewell</span>
+        </Link>
+
+        <div className="flex flex-col gap-1 md:gap-3">
+          <h1 className="text-24 lg:text-36 font-display font-semibold text-gray-900">
+            {user ? 'Link your bank' : type === 'sign-in' ? 'Sign in' : 'Create your account'}
+          </h1>
+          <p className="text-16 font-normal text-gray-600">
+            {user
+              ? 'Connect a bank account to see your balances.'
+              : type === 'sign-in'
+                ? 'Welcome back. Enter your email and password.'
+                : 'It takes about two minutes.'}
+          </p>
+        </div>
+      </header>
+      {user ? (
+        <div className="flex flex-col gap-4">
+          <PlaidLink variant="primary" />
+        </div>
+      ) : (
+        <>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              {type === 'sign-up' && (
+                <>
+                  <div className="flex gap-4">
+                    <CustomInput
+                      formType={type}
+                      control={form.control}
+                      name="firstName"
+                      label="First name"
+                      placeholder="Enter your first name"
+                    />
+                    <CustomInput
+                      formType={type}
+                      control={form.control}
+                      name="lastName"
+                      label="Last name"
+                      placeholder="Enter your last name"
+                    />
+                  </div>
+                  <CustomInput
+                    formType={type}
+                    control={form.control}
+                    name="address1"
+                    label="Address"
+                    placeholder="Enter your street address"
+                  />
+                  <CustomInput
+                    formType={type}
+                    control={form.control}
+                    name="city"
+                    label="City"
+                    placeholder="Enter your city"
+                  />
+                  <div className="flex gap-4">
+                    <CustomInput
+                      formType={type}
+                      control={form.control}
+                      name="state"
+                      label="State"
+                      placeholder="Example: NY"
+                    />
+                    <CustomInput
+                      formType={type}
+                      control={form.control}
+                      name="postalCode"
+                      label="Postal code"
+                      placeholder="Example: 11101"
+                    />
+                  </div>
+                  <div className="flex gap-4">
+                    <CustomInput
+                      formType={type}
+                      control={form.control}
+                      name="dateOfBirth"
+                      label="Date of birth"
+                      placeholder="YYYY-MM-DD"
+                    />
+                    <CustomInput
+                      formType={type}
+                      control={form.control}
+                      name="ssn"
+                      label="SSN"
+                      placeholder="Example: 1234"
+                    />
+                  </div>
+                </>
+              )}
+
+              <CustomInput
+                formType={type}
+                control={form.control}
+                name="email"
+                label="Email"
+                placeholder="Enter your email"
+              />
+
+              <CustomInput
+                formType={type}
+                control={form.control}
+                name="password"
+                label="Password"
+                placeholder="Enter your password"
+              />
+
+              <div className="flex flex-col gap-4">
+                <Button type="submit" disabled={isLoading} className="form-btn">
+                  {isLoading ? (
+                    <>
+                      <Loader2 size={20} className="animate-spin motion-reduce:[animation-duration:6s]" aria-hidden="true" />
+                      &nbsp; {type === 'sign-in' ? 'Signing in…' : 'Creating account…'}
+                    </>
+                  ) : type === 'sign-in' ? (
+                    'Sign in'
+                  ) : (
+                    'Create account'
+                  )}
+                </Button>
+              </div>
+              {errorMessage && (
+                <p role="alert" className="text-14 mt-2 text-center text-destructive">
+                  {errorMessage}
+                </p>
+              )}
+            </form>
+          </Form>
+
+          <footer className="flex justify-center gap-1">
+            <p className="text-14 font-normal text-gray-600">
+              {type === 'sign-in' ? 'New to Tidewell?' : 'Already have an account?'}
+            </p>
+            <Link href={type === 'sign-in' ? '/sign-up' : '/sign-in'} className="form-link">
+              {type === 'sign-in' ? 'Create an account' : 'Sign in'}
+            </Link>
+          </footer>
+        </>
+      )}
+    </section>
+  );
+};
+
+export default AuthForm;
