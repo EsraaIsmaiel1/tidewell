@@ -7,16 +7,33 @@ import { z } from 'zod';
 import { authFormSchema } from '@/lib/utils';
 
 const formSchema = authFormSchema('sign-up');
+type FieldName = FieldPath<z.infer<typeof formSchema>>;
 
 interface CustomInput {
   control: Control<z.infer<typeof formSchema>>;
-  name: FieldPath<z.infer<typeof formSchema>>;
+  name: FieldName;
   label: string;
   placeholder: string;
+  formType: 'sign-in' | 'sign-up';
 }
 
-const CustomInput = ({ control, name, label, placeholder }: CustomInput) => {
+// Lets browsers and password managers autofill each field (WCAG 1.3.5).
+const fieldAttributes: Record<FieldName, React.InputHTMLAttributes<HTMLInputElement>> = {
+  firstName: { autoComplete: 'given-name' },
+  lastName: { autoComplete: 'family-name' },
+  address1: { autoComplete: 'address-line1' },
+  city: { autoComplete: 'address-level2' },
+  state: { autoComplete: 'address-level1', autoCapitalize: 'characters' },
+  postalCode: { autoComplete: 'postal-code', inputMode: 'numeric' },
+  dateOfBirth: { autoComplete: 'bday', inputMode: 'numeric' },
+  ssn: { autoComplete: 'off', inputMode: 'numeric' },
+  email: { type: 'email', autoComplete: 'username', spellCheck: false },
+  password: {},
+};
+
+const CustomInput = ({ control, name, label, placeholder, formType }: CustomInput) => {
   const [showPassword, setShowPassword] = useState(false);
+  const isPassword = name === 'password';
 
   return (
     <FormField
@@ -26,29 +43,30 @@ const CustomInput = ({ control, name, label, placeholder }: CustomInput) => {
         <div className="form-item">
           <FormLabel className="form-label">{label}</FormLabel>
           <div className="flex w-full flex-col">
-            <FormControl>
-              <div className="relative">
+            <div className="relative">
+              <FormControl>
                 <Input
                   placeholder={placeholder}
                   className="input-class pr-10"
-                  type={name === 'password' && !showPassword ? 'password' : 'text'}
+                  type={isPassword && !showPassword ? 'password' : 'text'}
+                  autoComplete={
+                    isPassword ? (formType === 'sign-up' ? 'new-password' : 'current-password') : undefined
+                  }
+                  {...fieldAttributes[name]}
                   {...field}
                 />
-                {name === 'password' && (
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                  >
-                    {showPassword ? (
-                      <EyeOff size={20} />
-                    ) : (
-                      <Eye size={20} />
-                    )}
-                  </button>
-                )}
-              </div>
-            </FormControl>
+              </FormControl>
+              {isPassword && (
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-gray-600 hover:text-gray-900"
+                >
+                  {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                </button>
+              )}
+            </div>
             <FormMessage className="form-message mt-2" />
           </div>
         </div>

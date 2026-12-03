@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 import Footer from './Footer';
+import PlaidLink from './PlaidLink';
 
 const Sidebar = ({ user }: SidebarProps) => {
   const pathname = usePathname();
@@ -13,14 +14,9 @@ const Sidebar = ({ user }: SidebarProps) => {
     <section className="sidebar">
       <nav className="flex flex-col gap-4">
         <Link href={'/'} className="mb-12 cursor-pointer items-center gap-2 flex">
-          <Image
-            src={'/icons/logo.svg'}
-            alt="Horizon Logo"
-            width={34}
-            height={34}
-            className="size=[24px] max-xl-size-14"
-          />
-          <h1 className="sidebar-logo">Horizon</h1>
+          <Image src={'/icons/logo.svg'} alt="" width={34} height={34} className="max-xl:size-14" />
+          <span className="sidebar-logo">Tidewell</span>
+          <span className="sr-only xl:hidden">Tidewell home</span>
         </Link>
         {sidebarLinks.map((link) => {
           const isActive = pathname.startsWith(`${link.route}/`) || pathname === link.route;
@@ -28,31 +24,31 @@ const Sidebar = ({ user }: SidebarProps) => {
             <Link
               key={link.label}
               href={link.route}
+              aria-current={isActive ? 'page' : undefined}
               className={cn('sidebar-link', {
-                'bg-bankGradient': isActive,
+                'bg-tide-600': isActive,
               })}
             >
               <div className=" size-6 relative">
                 <Image
                   src={link.imgURL}
-                  alt={link.label}
+                  alt=""
                   fill
-                  className={cn({
-                    'brightness-[3] invert-0': isActive,
-                  })}
+                  className={cn(isActive ? 'brightness-[3] invert-0' : 'icon-adaptive')}
                 />
               </div>
-              <p
+              <span
                 className={cn('sidebar-label', {
                   '!text-white': isActive,
                 })}
               >
                 {link.label}
-              </p>
+              </span>
+              <span className="sr-only xl:hidden">{link.label}</span>
             </Link>
           );
         })}
-        User
+        <PlaidLink />
       </nav>
       <Footer user={user} />
     </section>

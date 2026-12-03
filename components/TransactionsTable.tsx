@@ -29,7 +29,7 @@ const CategoryBadge = ({ category }: CategoryBadgeProps) => {
 const TransactionsTable = ({ transactions }: TransactionTableProps) => {
   return (
     <Table>
-      <TableHeader className="bg-[#f9fafb]">
+      <TableHeader className="bg-gray-25">
         <TableRow>
           <TableHead className="px-2">Transaction</TableHead>
           <TableHead className="px-2">Amount</TableHead>
@@ -48,21 +48,21 @@ const TransactionsTable = ({ transactions }: TransactionTableProps) => {
           const isCredit = t.type === 'credit';
 
           return (
-            <TableRow key={t.id} className={`${isDebit || amount[0] === '-' ? 'bg-[#FFFBFA]' : 'bg-[#F6FEF9]'} !over:bg-none !border-b-DEFAULT`}>
+            <TableRow key={t.id} className={`${isDebit || amount[0] === '-' ? 'bg-destructive-tint' : 'bg-success-25'} !border-b`}>
               <TableCell className="max-w-[250px] pl-2 pr-10">
                 <div className="flex items-center gap-3">
-                  <h1 className="text-14 truncate font-semibold text-[#344054]">
+                  <p className="text-14 truncate font-semibold text-gray-700">
                     {removeSpecialCharacters(t.name)}
-                  </h1>
+                  </p>
                 </div>
               </TableCell>
 
               <TableCell className={`pl-2 pr-10 font-semibold ${
                 isDebit || amount[0] === '-' ?
-                  'text-[#f04438]'
-                  : 'text-[#039855]'
+                  'text-destructive'
+                  : 'text-success-700'
               }`}>
-                {isDebit ? `-${amount}` : isCredit ? amount : amount}
+                {isDebit ? `-${amount}` : isCredit ? `+${amount}` : amount}
               </TableCell>
 
               <TableCell className="pl-2 pr-10">

@@ -10,7 +10,8 @@ const DoughnutChart = (accounts: DoughnutChartProps) => {
       {
         label: 'Banks',
         data: [100, 200, 300],
-        backgroundColor: ['#0747b6', '#2265d8', '#2f91fa'],
+        backgroundColor: ['#0B6B5D', '#17A38A', '#7FD8C4'],
+        borderWidth: 0, // default white separators would glare in dark mode
       },
     ],
     labels: ['Bank 1', 'Bank 2', 'Bank 3'],

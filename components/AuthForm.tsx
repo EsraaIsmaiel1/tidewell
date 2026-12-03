@@ -11,12 +11,12 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import CustomInput from './CustomInput';
-import { getLoggedInUser, signIn, signUp } from '@/lib/actions/user.actions';
-// import PlaidLink from './PlaidLink';
+import { signIn, signUp } from '@/lib/actions/user.actions';
+import PlaidLink from './PlaidLink';
 
 const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
   const router = useRouter();
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -36,7 +36,7 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
     setErrorMessage('');
 
     try {
-      // Sign up with Appwrite & create plaid token
+      // Sign up with Supabase & create Dwolla customer
       if (type === 'sign-up') {
         const userData = {
           firstName: data.firstName!,
@@ -52,7 +52,7 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
         };
         const newUser = await signUp(userData);
         
-        if (newUser?.error) {
+        if ('error' in newUser) {
           setErrorMessage(newUser.error);
         } else {
           setUser(newUser);
@@ -64,14 +64,14 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
           password: data.password,
         });
         
-        if (response?.error) {
+        if ('error' in response) {
           setErrorMessage(response.error);
-        } else if (response) {
+        } else {
           router.push('/');
         }
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
       setErrorMessage('An unexpected error occurred.');
     } finally {
       setIsLoading(false);
@@ -82,22 +82,26 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
     <section className="auth-form">
       <header className="flex flex-col gap-5 md:gap-8">
         <Link href="/" className="cursor-pointer flex items-center gap-1">
-          <Image src="/icons/logo.svg" width={34} height={34} alt="Horizon logo" />
-          <h1 className="text-26 font-ibm-plex-serif font-bold text-black-1">Horizon</h1>
+          <Image src="/icons/logo.svg" width={34} height={34} alt="" />
+          <span className="text-26 font-display font-bold text-black-1">Tidewell</span>
         </Link>
 
         <div className="flex flex-col gap-1 md:gap-3">
-          <h1 className="text-24 lg:text-36 font-semibold text-gray-900">
-            {user ? 'Link Account' : type === 'sign-in' ? 'Sign In' : 'Sign Up'}
-            <p className="text-16 font-normal text-gray-600">
-              {user ? 'Link your account to get started' : 'Please enter your details'}
-            </p>
+          <h1 className="text-24 lg:text-36 font-display font-semibold text-gray-900">
+            {user ? 'Link your bank' : type === 'sign-in' ? 'Sign in' : 'Create your account'}
           </h1>
+          <p className="text-16 font-normal text-gray-600">
+            {user
+              ? 'Connect a bank account to see your balances.'
+              : type === 'sign-in'
+                ? 'Welcome back. Enter your email and password.'
+                : 'It takes about two minutes.'}
+          </p>
         </div>
       </header>
       {user ? (
         <div className="flex flex-col gap-4">
-          {/* <PlaidLink user={user} variant="primary" /> */}
+          <PlaidLink variant="primary" />
         </div>
       ) : (
         <>
@@ -107,25 +111,29 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
                 <>
                   <div className="flex gap-4">
                     <CustomInput
+                      formType={type}
                       control={form.control}
                       name="firstName"
-                      label="First Name"
+                      label="First name"
                       placeholder="Enter your first name"
                     />
                     <CustomInput
+                      formType={type}
                       control={form.control}
                       name="lastName"
-                      label="Last Name"
-                      placeholder="Enter your first name"
+                      label="Last name"
+                      placeholder="Enter your last name"
                     />
                   </div>
                   <CustomInput
+                    formType={type}
                     control={form.control}
                     name="address1"
                     label="Address"
-                    placeholder="Enter your specific address"
+                    placeholder="Enter your street address"
                   />
                   <CustomInput
+                    formType={type}
                     control={form.control}
                     name="city"
                     label="City"
@@ -133,26 +141,30 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
                   />
                   <div className="flex gap-4">
                     <CustomInput
+                      formType={type}
                       control={form.control}
                       name="state"
                       label="State"
                       placeholder="Example: NY"
                     />
                     <CustomInput
+                      formType={type}
                       control={form.control}
                       name="postalCode"
-                      label="Postal Code"
+                      label="Postal code"
                       placeholder="Example: 11101"
                     />
                   </div>
                   <div className="flex gap-4">
                     <CustomInput
+                      formType={type}
                       control={form.control}
                       name="dateOfBirth"
-                      label="Date of Birth"
+                      label="Date of birth"
                       placeholder="YYYY-MM-DD"
                     />
                     <CustomInput
+                      formType={type}
                       control={form.control}
                       name="ssn"
                       label="SSN"
@@ -163,6 +175,7 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
               )}
 
               <CustomInput
+                formType={type}
                 control={form.control}
                 name="email"
                 label="Email"
@@ -170,6 +183,7 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
               />
 
               <CustomInput
+                formType={type}
                 control={form.control}
                 name="password"
                 label="Password"
@@ -180,29 +194,30 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
                 <Button type="submit" disabled={isLoading} className="form-btn">
                   {isLoading ? (
                     <>
-                      <Loader2 size={20} className="animate-spin" /> &nbsp; Loading...
+                      <Loader2 size={20} className="animate-spin motion-reduce:[animation-duration:6s]" aria-hidden="true" />
+                      &nbsp; {type === 'sign-in' ? 'Signing in…' : 'Creating account…'}
                     </>
                   ) : type === 'sign-in' ? (
-                    'Sign In'
+                    'Sign in'
                   ) : (
-                    'Sign Up'
+                    'Create account'
                   )}
                 </Button>
               </div>
               {errorMessage && (
-                <div className="text-red-500 text-sm mt-2 text-center">
+                <p role="alert" className="text-14 mt-2 text-center text-destructive">
                   {errorMessage}
-                </div>
+                </p>
               )}
             </form>
           </Form>
 
           <footer className="flex justify-center gap-1">
             <p className="text-14 font-normal text-gray-600">
-              {type === 'sign-in' ? "Don't have an account?" : 'Already have an account?'}
+              {type === 'sign-in' ? 'New to Tidewell?' : 'Already have an account?'}
             </p>
             <Link href={type === 'sign-in' ? '/sign-up' : '/sign-in'} className="form-link">
-              {type === 'sign-in' ? 'Sign up' : 'Sign in'}
+              {type === 'sign-in' ? 'Create an account' : 'Sign in'}
             </Link>
           </footer>
         </>

@@ -13,6 +13,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Footer from './Footer';
+import PlaidLink from './PlaidLink';
 const MobileNav = ({ user }: MobileNavProps) => {
   const pathname = usePathname();
 
@@ -22,20 +23,18 @@ const MobileNav = ({ user }: MobileNavProps) => {
         <SheetTrigger>
           <Image
             src={'/icons/hamburger.svg'}
-            alt="menu"
+            alt="Open menu"
             width={30}
             height={30}
-            className="cursor-pointer"
+            className="icon-adaptive cursor-pointer"
           />
         </SheetTrigger>
-        <SheetContent side="left" className="border-none bg-white p-5">
-          <SheetTitle className="sr-only">Mobile Navigation Menu</SheetTitle>
-          <SheetDescription className="sr-only">
-            Navigation menu for mobile devices with links to different sections of the application
-          </SheetDescription>
+        <SheetContent side="left" className="border-none bg-surface p-5">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <SheetDescription className="sr-only">Go to another page or log out.</SheetDescription>
           <Link href={'/'} className=" cursor-pointer items-center gap-1 flex px-4 mb-7 ">
-            <Image src={'/icons/logo.svg'} alt="Horizon Logo" width={34} height={34} />
-            <h1 className="text-26 font-ibm-plex-serif font-bold text-black-1">Horizon</h1>
+            <Image src={'/icons/logo.svg'} alt="" width={34} height={34} />
+            <span className="text-26 font-display font-bold text-black-1">Tidewell</span>
           </Link>
           <div className="mobile-nav-sheet">
             <SheetClose asChild>
@@ -47,18 +46,17 @@ const MobileNav = ({ user }: MobileNavProps) => {
                       <Link
                         key={link.label}
                         href={link.route}
+                        aria-current={isActive ? 'page' : undefined}
                         className={cn('mobile-nav-sheet_close w-full', {
-                          'bg-bankGradient': isActive,
+                          'bg-tide-600': isActive,
                         })}
                       >
                         <Image
                           src={link.imgURL}
-                          alt={link.label}
+                          alt=""
                           width={20}
                           height={20}
-                          className={cn({
-                            'brightness-[3] invert-0': isActive,
-                          })}
+                          className={cn(isActive ? 'brightness-[3] invert-0' : 'icon-adaptive')}
                         />
                         <p
                           className={cn('text-16 font-semibold text-black-2', {
@@ -71,9 +69,9 @@ const MobileNav = ({ user }: MobileNavProps) => {
                     </SheetClose>
                   );
                 })}
-                User
               </nav>
             </SheetClose>
+            <PlaidLink />
             <Footer user={user} type="mobile" />
           </div>
         </SheetContent>

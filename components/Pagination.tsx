@@ -36,7 +36,7 @@ export const Pagination = ({ page, totalPages }: PaginationProps) => {
           alt="arrow"
           width={20}
           height={20}
-          className="mr-2"
+          className="icon-adaptive mr-2"
         />
         Prev
       </Button>
@@ -56,7 +56,7 @@ export const Pagination = ({ page, totalPages }: PaginationProps) => {
           alt="arrow"
           width={20}
           height={20}
-          className="ml-2 -scale-x-100"
+          className="icon-adaptive ml-2 -scale-x-100"
         />
       </Button>
     </div>

@@ -12,7 +12,7 @@ export default function RootLayout({
         <div>
           <Image
             src="/icons/auth-image.svg"
-            alt="Auth image"
+            alt=""
             width={500}
             height={500}
             className="rounded-l-xl object-contain"

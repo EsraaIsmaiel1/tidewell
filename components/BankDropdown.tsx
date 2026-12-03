@@ -24,7 +24,7 @@ export const BankDropdown = ({
   const [selected, setSeclected] = useState(accounts[0]);
 
   const handleBankChange = (id: string) => {
-    const account = accounts.find((account) => account.appwriteItemId === id)!;
+    const account = accounts.find((account) => account.bankRecordId === id)!;
 
     setSeclected(account);
     const newUrl = formUrlQuery({
@@ -45,18 +45,19 @@ export const BankDropdown = ({
       onValueChange={(value) => handleBankChange(value)}
     >
       <SelectTrigger
-        className={`flex w-full bg-white gap-3 md:w-[300px] ${otherStyles}`}
+        className={`flex w-full bg-surface gap-3 md:w-[300px] ${otherStyles}`}
       >
         <Image
-          src="icons/credit-card.svg"
+          src="/icons/credit-card.svg"
+          className="icon-adaptive"
           width={20}
           height={20}
-          alt="account"
+          alt=""
         />
         <p className="line-clamp-1 w-full text-left">{selected.name}</p>
       </SelectTrigger>
       <SelectContent
-        className={`w-full bg-white md:w-[300px] ${otherStyles}`}
+        className={`w-full bg-surface md:w-[300px] ${otherStyles}`}
         align="end"
       >
         <SelectGroup>
@@ -66,12 +67,12 @@ export const BankDropdown = ({
           {accounts.map((account: Account) => (
             <SelectItem
               key={account.id}
-              value={account.appwriteItemId}
+              value={account.bankRecordId}
               className="cursor-pointer border-t"
             >
               <div className="flex flex-col ">
                 <p className="text-16 font-medium">{account.name}</p>
-                <p className="text-14 font-medium text-blue-600">
+                <p className="text-14 font-medium text-tide-700">
                   {formatAmount(account.currentBalance)}
                 </p>
               </div>

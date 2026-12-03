@@ -2,11 +2,12 @@ import HeaderBox from '@/components/HeaderBox';
 import RightSidebar from '@/components/RightSidebar';
 import TotalBalanceBox from '@/components/TotalBalanceBox';
 import { getLoggedInUser } from '@/lib/actions/user.actions';
-import React from 'react';
+import { redirect } from 'next/navigation';
 
 const Home = async () => {
   const loggedIn = await getLoggedInUser();
-  console.log(loggedIn);
+  if (!loggedIn) redirect('/sign-in');
+
   return (
     <section className="home">
       <div className="home-content">
@@ -14,8 +15,8 @@ const Home = async () => {
           <HeaderBox
             type="greeting"
             title="Welcome"
-            user={loggedIn?.name || 'Guest'}
-            subtext="Access and manage your account and transactions efficiently"
+            user={loggedIn.name}
+            subtext="Here's where your money stands today."
           />
           <TotalBalanceBox accounts={[]} totalBanks={1} totalCurrentBalance={1250.25} />
         </header>
