@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import CustomInput from './CustomInput';
+import FormAlert from './FormAlert';
 import { signIn, signUp } from '@/lib/actions/user.actions';
 import PlaidLink from './PlaidLink';
 
@@ -19,6 +20,7 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [notice, setNotice] = useState('');
 
   const formSchema = authFormSchema(type);
 
@@ -34,6 +36,7 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     setErrorMessage('');
+    setNotice('');
 
     try {
       // Sign up with Supabase & create Dwolla customer
@@ -53,7 +56,11 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
         const newUser = await signUp(userData);
         
         if ('error' in newUser) {
-          setErrorMessage(newUser.error);
+          // Field-specific problems show under that field and move focus there.
+          if (newUser.field) form.setError(newUser.field, { message: newUser.error }, { shouldFocus: true });
+          else setErrorMessage(newUser.error);
+        } else if ('notice' in newUser) {
+          setNotice(newUser.notice);
         } else {
           setUser(newUser);
         }
@@ -72,7 +79,7 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
       }
     } catch (error) {
       console.error(error);
-      setErrorMessage('An unexpected error occurred.');
+      setErrorMessage('Something went wrong on our side. Try again in a minute.');
     } finally {
       setIsLoading(false);
     }
@@ -204,11 +211,8 @@ const AuthForm = ({ type }: { type: 'sign-in' | 'sign-up' }) => {
                   )}
                 </Button>
               </div>
-              {errorMessage && (
-                <p role="alert" className="text-14 mt-2 text-center text-destructive">
-                  {errorMessage}
-                </p>
-              )}
+              <FormAlert message={errorMessage} />
+              <FormAlert message={notice} tone="notice" />
             </form>
           </Form>
 

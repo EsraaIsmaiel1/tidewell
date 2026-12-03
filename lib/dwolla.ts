@@ -53,6 +53,33 @@ export const createOnDemandAuthorization = async () => {
   }
 };
 
+type DwollaFieldError = {
+  code: string;
+  message: string;
+  path: string;
+  _links?: { about?: { href?: string } };
+};
+
+// dwolla-v2 rejects with an Error whose message is the raw response text and whose body is the parsed JSON.
+const dwollaFieldErrors = (err: unknown): DwollaFieldError[] => {
+  const body = (err as { body?: { _embedded?: { errors?: DwollaFieldError[] } } })?.body;
+  return Array.isArray(body?._embedded?.errors) ? body._embedded.errors : [];
+};
+
+// Dwolla paths ("/postalCode") are the sign-up form's field names.
+const SIGN_UP_FIELDS: SignUpField[] = [
+  "firstName", "lastName", "address1", "city", "state", "postalCode", "dateOfBirth", "ssn", "email",
+];
+
+// Turns a Dwolla validation error into a message people can act on, tied to a form field when possible.
+export const dwollaErrorToField = (err: unknown): { error: string; field?: SignUpField } | undefined => {
+  const first = dwollaFieldErrors(err)[0];
+  if (!first) return undefined;
+
+  const field = SIGN_UP_FIELDS.find((name) => first.path === `/${name}`);
+  return { error: first.message, field };
+};
+
 export const createDwollaCustomer = async (
   newCustomer: NewDwollaCustomerParams
 ) => {
@@ -61,6 +88,13 @@ export const createDwollaCustomer = async (
       .post("customers", newCustomer)
       .then((res) => res.headers.get("location"));
   } catch (err) {
+    // A customer left over from an earlier sign-up attempt that failed after this step.
+    // Supabase has already confirmed no Tidewell account uses this email, so reuse it instead of blocking the email forever.
+    const existing = dwollaFieldErrors(err).find(
+      (e) => e.code === "Duplicate" && e.path === "/email"
+    )?._links?.about?.href;
+    if (existing) return existing;
+
     console.error("Creating a Dwolla Customer Failed: ", err);
     throw err;
   }

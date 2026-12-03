@@ -22,6 +22,7 @@ import {
 } from "./ui/form";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
+import FormAlert from "./FormAlert";
 
 // Mirrors the server checks in transferFunds so mistakes show before submitting.
 const formSchema = z.object({
@@ -229,11 +230,7 @@ const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
           )}
         />
 
-        {errorMessage && (
-          <p role="alert" className="text-14 mt-4 text-destructive">
-            {errorMessage}
-          </p>
-        )}
+        <FormAlert message={errorMessage} className="mt-4" />
 
         <div className="payment-transfer_btn-box">
           <Button type="submit" disabled={isLoading} className="payment-transfer_btn">

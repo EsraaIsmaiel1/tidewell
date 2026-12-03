@@ -20,6 +20,10 @@ declare type SignUpParams = {
   password: string;
 };
 
+declare type SignUpField = Exclude<keyof SignUpParams, 'password'>;
+
+declare type SignUpResult = User | { error: string; field?: SignUpField } | { notice: string };
+
 declare type LoginUser = {
   email: string;
   password: string;

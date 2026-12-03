@@ -7,6 +7,7 @@ import { PlaidLinkOnSuccess, usePlaidLink } from 'react-plaid-link';
 
 import { createLinkToken, exchangePublicToken } from '@/lib/actions/user.actions';
 import { Button } from './ui/button';
+import FormAlert from './FormAlert';
 
 const PlaidLink = ({ variant }: PlaidLinkProps) => {
   const router = useRouter();
@@ -32,7 +33,7 @@ const PlaidLink = ({ variant }: PlaidLinkProps) => {
 
       setIsLinking(false);
       if (result) router.push('/');
-      else setErrorMessage("We couldn't connect that bank. If it's already linked, you'll see it on Home.");
+      else setErrorMessage("We couldn't connect that bank. Try again, or choose a different bank.");
     },
     [router]
   );
@@ -59,11 +60,7 @@ const PlaidLink = ({ variant }: PlaidLinkProps) => {
           <span className="text-[16px] font-semibold text-black-2">{label}</span>
         </Button>
       )}
-      {errorMessage && (
-        <p role="alert" className="text-14 text-destructive">
-          {errorMessage}
-        </p>
-      )}
+      <FormAlert message={errorMessage} />
     </div>
   );
 };
