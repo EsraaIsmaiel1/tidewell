@@ -1,8 +1,8 @@
 /* eslint-disable no-unused-vars */
 
 declare type SearchParamProps = {
-  params: { [key: string]: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+  params: Promise<{ [key: string]: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 // ========================================
@@ -26,9 +26,8 @@ declare type LoginUser = {
 };
 
 declare type User = {
-  $id: string;
+  id: string;
   email: string;
-  userId: string;
   name: string;
   dwollaCustomerUrl: string;
   dwollaCustomerId: string;
@@ -39,7 +38,6 @@ declare type User = {
   state: string;
   postalCode: string;
   dateOfBirth: string;
-  ssn: string;
 };
 
 declare type NewUserParams = {
@@ -59,13 +57,12 @@ declare type Account = {
   name: string;
   type: string;
   subtype: string;
-  appwriteItemId: string;
+  bankRecordId: string;
   sharableId: string;
 };
 
 declare type Transaction = {
   id: string;
-  $id: string;
   name: string;
   paymentChannel: string;
   type: string;
@@ -76,14 +73,14 @@ declare type Transaction = {
   date: string;
   image: string;
   type: string;
-  $createdAt: string;
+  createdAt: string;
   channel: string;
   senderBankId: string;
   receiverBankId: string;
 };
 
 declare type Bank = {
-  $id: string;
+  id: string;
   accountId: string;
   bankId: string;
   accessToken: string;
@@ -140,7 +137,7 @@ declare interface CreditCardProps {
 
 declare interface BankInfoProps {
   account: Account;
-  appwriteItemId?: string;
+  bankRecordId?: string;
   type: 'full' | 'card';
 }
 
@@ -169,19 +166,9 @@ declare interface PaginationProps {
 }
 
 declare interface PlaidLinkProps {
-  user: User;
   variant?: 'primary' | 'ghost';
-  dwollaCustomerId?: string;
 }
 
-// declare type User = sdk.Models.Document & {
-//   accountId: string;
-//   email: string;
-//   name: string;
-//   items: string[];
-//   accessToken: string;
-//   image: string;
-// };
 
 declare interface AuthFormProps {
   type: 'sign-in' | 'sign-up';
@@ -195,7 +182,7 @@ declare interface BankDropdownProps {
 
 declare interface BankTabItemProps {
   account: Account;
-  appwriteItemId?: string;
+  bankRecordId?: string;
 }
 
 declare interface TotlaBalanceBoxProps {
@@ -222,7 +209,7 @@ declare interface SidebarProps {
 declare interface RecentTransactionsProps {
   accounts: Account[];
   transactions: Transaction[];
-  appwriteItemId: string;
+  bankRecordId: string;
   page: number;
 }
 
@@ -252,12 +239,8 @@ declare interface PaymentTransferFormProps {
 }
 
 // Actions
-declare interface getAccountsProps {
-  userId: string;
-}
-
 declare interface getAccountProps {
-  appwriteItemId: string;
+  bankRecordId: string;
 }
 
 declare interface getInstitutionProps {
@@ -300,7 +283,14 @@ declare interface getUserInfoProps {
 
 declare interface exchangePublicTokenProps {
   publicToken: string;
-  user: User;
+}
+
+declare interface TransferFundsParams {
+  senderBankId: string;
+  sharableId: string;
+  amount: string;
+  name: string;
+  email: string;
 }
 
 declare interface createBankAccountProps {

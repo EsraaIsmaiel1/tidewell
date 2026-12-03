@@ -1,26 +1,22 @@
 "use server";
 
-import {
-  ACHClass,
-  CountryCode,
-  TransferAuthorizationCreateRequest,
-  TransferCreateRequest,
-  TransferNetwork,
-  TransferType,
-} from "plaid";
+import { CountryCode } from "plaid";
 
 
 import { parseStringify } from "../utils";
 
-import { getTransactionsByBankId } from "./transaction.actions";
-import { getBank, getBanks } from "./user.actions";
+import { getBank, getBanks, getCurrentUser, getTransactionsByBankId } from "../data";
 import { plaidClient } from "../plaid";
 
+// Server actions: each reads only the signed-in user's banks. Plaid helpers below are not exported.
+
 // Get multiple bank accounts
-export const getAccounts = async ({ userId }: getAccountsProps) => {
+export const getAccounts = async () => {
   try {
-    // get banks from db
-    const banks = await getBanks({ userId });
+    const user = await getCurrentUser();
+    if (!user) return undefined;
+
+    const banks = await getBanks({ userId: user.id });
 
     const accounts = await Promise.all(
       banks?.map(async (bank: Bank) => {
@@ -45,8 +41,8 @@ export const getAccounts = async ({ userId }: getAccountsProps) => {
           mask: accountData.mask!,
           type: accountData.type as string,
           subtype: accountData.subtype! as string,
-          appwriteItemId: bank.$id,
-          sharaebleId: bank.sharableId,
+          bankRecordId: bank.id,
+          sharableId: bank.sharableId,
         };
 
         return account;
@@ -65,10 +61,13 @@ export const getAccounts = async ({ userId }: getAccountsProps) => {
 };
 
 // Get one bank account
-export const getAccount = async ({ appwriteItemId }: getAccountProps) => {
+export const getAccount = async ({ bankRecordId }: getAccountProps) => {
   try {
     // get bank from db
-    const bank = await getBank({ documentId: appwriteItemId });
+    const user = await getCurrentUser();
+    const bank = await getBank({ documentId: bankRecordId });
+    // Same answer for "doesn't exist" and "not yours", so ids can't be probed.
+    if (!user || !bank || bank.userId !== user.id) throw new Error('Bank not found');
 
     // get account info from plaid
     const accountsResponse = await plaidClient.accountsGet({
@@ -76,20 +75,20 @@ export const getAccount = async ({ appwriteItemId }: getAccountProps) => {
     });
     const accountData = accountsResponse.data.accounts[0];
 
-    // get transfer transactions from appwrite
+    // get transfer transactions from supabase
     const transferTransactionsData = await getTransactionsByBankId({
-      bankId: bank.$id,
+      bankId: bank.id,
     });
 
     const transferTransactions = transferTransactionsData.documents.map(
       (transferData: Transaction) => ({
-        id: transferData.$id,
+        id: transferData.id,
         name: transferData.name!,
         amount: transferData.amount!,
-        date: transferData.$createdAt,
+        date: transferData.createdAt,
         paymentChannel: transferData.channel,
         category: transferData.category,
-        type: transferData.senderBankId === bank.$id ? "debit" : "credit",
+        type: transferData.senderBankId === bank.id ? "debit" : "credit",
       })
     );
 
@@ -99,7 +98,7 @@ export const getAccount = async ({ appwriteItemId }: getAccountProps) => {
     });
 
     const transactions = await getTransactions({
-      accessToken: bank?.accessToken,
+      accessToken: bank.accessToken,
     });
 
     const account = {
@@ -112,7 +111,7 @@ export const getAccount = async ({ appwriteItemId }: getAccountProps) => {
       mask: accountData.mask!,
       type: accountData.type as string,
       subtype: accountData.subtype! as string,
-      appwriteItemId: bank.$id,
+      bankRecordId: bank.id,
     };
 
     // sort transactions by date such that the most recent transaction is first
@@ -130,7 +129,7 @@ export const getAccount = async ({ appwriteItemId }: getAccountProps) => {
 };
 
 // Get bank info
-export const getInstitution = async ({
+const getInstitution = async ({
   institutionId,
 }: getInstitutionProps) => {
   try {
@@ -148,22 +147,24 @@ export const getInstitution = async ({
 };
 
 // Get transactions
-export const getTransactions = async ({
+const getTransactions = async ({
   accessToken,
 }: getTransactionsProps) => {
   let hasMore = true;
-  let transactions: any = [];
+  let cursor: string | undefined;
+  const transactions: Partial<Transaction>[] = [];
 
   try {
-    // Iterate through each page of new transaction updates for item
+    // Page through updates; without the cursor every call returns the first page and the loop never ends.
     while (hasMore) {
       const response = await plaidClient.transactionsSync({
         access_token: accessToken,
+        cursor,
       });
 
       const data = response.data;
 
-      transactions = response.data.added.map((transaction) => ({
+      transactions.push(...data.added.map((transaction) => ({
         id: transaction.transaction_id,
         name: transaction.name,
         paymentChannel: transaction.payment_channel,
@@ -173,10 +174,11 @@ export const getTransactions = async ({
         pending: transaction.pending,
         category: transaction.category ? transaction.category[0] : "",
         date: transaction.date,
-        image: transaction.logo_url,
-      }));
+        image: transaction.logo_url ?? "",
+      })));
 
       hasMore = data.has_more;
+      cursor = data.next_cursor;
     }
 
     return parseStringify(transactions);
