@@ -7,10 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
-import { createTransfer } from "@/lib/actions/dwolla.actions";
-import { createTransaction } from "@/lib/actions/transaction.actions";
-import { getBank, getBankByAccountId } from "@/lib/actions/user.actions";
-import { decryptId } from "@/lib/utils";
+import { transferFunds } from "@/lib/actions/transaction.actions";
 
 import { BankDropdown } from "./BankDropdown";
 import { Button } from "./ui/button";
@@ -37,6 +34,7 @@ const formSchema = z.object({
 const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,43 +49,27 @@ const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
 
   const submit = async (data: z.infer<typeof formSchema>) => {
     setIsLoading(true);
+    setErrorMessage("");
 
     try {
-      const receiverAccountId = decryptId(data.sharableId);
-      const receiverBank = await getBankByAccountId({
-        accountId: receiverAccountId,
-      });
-      const senderBank = await getBank({ documentId: data.senderBank });
-
-      const transferParams = {
-        sourceFundingSourceUrl: senderBank.fundingSourceUrl,
-        destinationFundingSourceUrl: receiverBank.fundingSourceUrl,
+      // All checks (ownership, receiver, amount) happen on the server.
+      const result = await transferFunds({
+        senderBankId: data.senderBank,
+        sharableId: data.sharableId,
         amount: data.amount,
-      };
-      // create transfer
-      const transfer = await createTransfer(transferParams);
+        name: data.name,
+        email: data.email,
+      });
 
-      // create transfer transaction
-      if (transfer) {
-        const transaction = {
-          name: data.name,
-          amount: data.amount,
-          senderId: senderBank.userId.$id,
-          senderBankId: senderBank.$id,
-          receiverId: receiverBank.userId.$id,
-          receiverBankId: receiverBank.$id,
-          email: data.email,
-        };
-
-        const newTransaction = await createTransaction(transaction);
-
-        if (newTransaction) {
-          form.reset();
-          router.push("/");
-        }
+      if ("error" in result) {
+        setErrorMessage(result.error);
+      } else {
+        form.reset();
+        router.push("/");
       }
     } catch (error) {
       console.error("Submitting create transfer request failed: ", error);
+      setErrorMessage("Something went wrong. No money was moved.");
     }
 
     setIsLoading(false);
@@ -118,7 +100,7 @@ const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
                       otherStyles="!w-full"
                     />
                   </FormControl>
-                  <FormMessage className="text-12 text-red-500" />
+                  <FormMessage className="text-12 text-destructive" />
                 </div>
               </div>
             </FormItem>
@@ -148,7 +130,7 @@ const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage className="text-12 text-red-500" />
+                  <FormMessage className="text-12 text-destructive" />
                 </div>
               </div>
             </FormItem>
@@ -181,7 +163,7 @@ const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage className="text-12 text-red-500" />
+                  <FormMessage className="text-12 text-destructive" />
                 </div>
               </div>
             </FormItem>
@@ -205,7 +187,7 @@ const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage className="text-12 text-red-500" />
+                  <FormMessage className="text-12 text-destructive" />
                 </div>
               </div>
             </FormItem>
@@ -229,21 +211,27 @@ const PaymentTransferForm = ({ accounts }: PaymentTransferFormProps) => {
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage className="text-12 text-red-500" />
+                  <FormMessage className="text-12 text-destructive" />
                 </div>
               </div>
             </FormItem>
           )}
         />
 
+        {errorMessage && (
+          <p role="alert" className="text-14 mt-4 text-destructive">
+            {errorMessage}
+          </p>
+        )}
+
         <div className="payment-transfer_btn-box">
-          <Button type="submit" className="payment-transfer_btn">
+          <Button type="submit" disabled={isLoading} className="payment-transfer_btn">
             {isLoading ? (
               <>
-                <Loader2 size={20} className="animate-spin" /> &nbsp; Sending...
+                <Loader2 size={20} className="animate-spin motion-reduce:[animation-duration:6s]" aria-hidden="true" /> &nbsp; Sending...
               </>
             ) : (
-              "Transfer Funds"
+              "Transfer funds"
             )}
           </Button>
         </div>
