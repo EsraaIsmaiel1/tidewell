@@ -45,8 +45,30 @@
 
     color-scheme: light dark;
     accent-color: #0D7F6D;
-    /* Thumb vs track contrast stays above 3:1 in both modes */
-    scrollbar-color: rgb(var(--color-gray-500)) transparent;
+  }
+
+  /* Thin scrollbars. Chrome/Edge ignore ::-webkit-scrollbar once scrollbar-color is set anywhere up the tree,
+     and their standard scrollbars keep arrow buttons on Windows, so the standard properties are Firefox-only. */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Thumb vs track contrast stays above 3:1 in both modes */
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--color-gray-500));
+    border-radius: 9999px;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(var(--color-gray-500)) transparent;
+    }
   }
 
   @media (prefers-color-scheme: dark) {
@@ -132,8 +154,14 @@
     -webkit-backdrop-filter: blur(4px);
   }
 
-  .custom-scrollbar {
-    scrollbar-color: #0D7F6D rgb(var(--color-tide-50));
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #0D7F6D;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .custom-scrollbar {
+      scrollbar-color: #0D7F6D transparent;
+    }
   }
 
   .input-class {
@@ -218,7 +246,7 @@
   }
 
   .total-balance-amount {
-    @apply text-24 lg:text-30 flex-1 font-semibold text-gray-900;
+    @apply text-20 lg:text-24 flex-1 font-semibold text-gray-900;
   }
 
   .recent-transactions {
@@ -234,7 +262,7 @@
   }
 
   .recent-transactions-label {
-    @apply text-20 md:text-24 font-semibold text-gray-900;
+    @apply text-18 md:text-20 font-semibold text-gray-900;
   }
 
   .recent-transactions-tablist {
@@ -263,11 +291,11 @@
   }
 
   .profile-name {
-    @apply text-24 font-semibold text-gray-900;
+    @apply text-20 font-semibold text-gray-900;
   }
 
   .profile-email {
-    @apply text-16 font-normal text-gray-600;
+    @apply text-14 font-normal text-gray-600;
   }
 
   .banks {
@@ -301,11 +329,11 @@
   }
 
   .header-box-title {
-    @apply text-24 lg:text-30 font-semibold text-gray-900;
+    @apply text-20 lg:text-24 font-semibold text-gray-900;
   }
 
   .header-box-subtext {
-    @apply text-14 lg:text-16 font-normal text-gray-600;
+    @apply text-14 font-normal text-gray-600;
   }
 
   /* Bank Card */
@@ -327,10 +355,6 @@
   }
 
   /* Category Badge */
-  .category-badge {
-    @apply flex-center truncate w-fit gap-1 rounded-2xl border-[1.5px] py-[2px] pl-1.5 pr-2;
-  }
-
   .banktab-item {
     @apply gap-[18px] border-b-2 flex px-2 sm:px-4 py-2 transition-all;
   }
@@ -457,7 +481,7 @@
   }
 
   .sidebar-logo {
-    @apply text-26 font-display font-bold text-black-1 max-xl:hidden;
+    @apply text-24 font-display font-bold text-black-1 max-xl:hidden;
   }
 
   .sidebar-link {
@@ -483,6 +507,6 @@
   }
 
   .sidebar-label {
-    @apply text-16 font-semibold text-black-2 max-xl:hidden;
+    @apply text-14 font-semibold text-black-2 max-xl:hidden;
   }
 }

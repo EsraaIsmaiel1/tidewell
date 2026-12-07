@@ -51,7 +51,7 @@ const PlaidLink = ({ variant }: PlaidLinkProps) => {
       ) : variant === 'ghost' ? (
         <Button onClick={() => open()} disabled={disabled} variant="ghost" className="plaidlink-ghost">
           <Image src="/icons/connect-bank.svg" alt="" width={24} height={24} className="icon-adaptive" />
-          <span className="hidden text-[16px] font-semibold text-black-2 xl:block">{label}</span>
+          <span className="text-14 hidden font-semibold text-black-2 xl:block">{label}</span>
           <span className="sr-only xl:hidden">{label}</span>
         </Button>
       ) : (

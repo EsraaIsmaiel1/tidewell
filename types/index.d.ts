@@ -226,10 +226,6 @@ declare interface TransactionHistoryTableProps {
   page: number;
 }
 
-declare interface CategoryBadgeProps {
-  category: string;
-}
-
 declare interface TransactionTableProps {
   transactions: Transaction[];
 }
