@@ -97,12 +97,18 @@ export const createTransaction = async (transaction: CreateTransactionProps) => 
       sender_bank_id: transaction.senderBankId,
       receiver_id: transaction.receiverId,
       receiver_bank_id: transaction.receiverBankId,
+      transfer_url: transaction.transferUrl,
     })
     .select(TRANSACTION_COLUMNS)
     .single();
 
   if (error) console.error('Error creating transaction', error);
   return (data as unknown as Transaction) ?? undefined;
+};
+
+export const updateTransactionStatus = async ({ id, status }: { id: string; status: string }) => {
+  const { error } = await createAdminClient().from('transactions').update({ status }).eq('id', id);
+  if (error) console.error('Error updating transaction status', error);
 };
 
 export const getTransactionsByBankId = async ({ bankId }: getTransactionsByBankIdProps) => {

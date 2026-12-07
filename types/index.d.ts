@@ -81,6 +81,9 @@ declare type Transaction = {
   channel: string;
   senderBankId: string;
   receiverBankId: string;
+  // Dwolla status for transfers (pending, processed, failed, cancelled); a display label once mapped.
+  status: string;
+  transferUrl?: string | null;
 };
 
 declare type Bank = {
@@ -254,6 +257,7 @@ declare interface getInstitutionProps {
 
 declare interface getTransactionsProps {
   accessToken: string;
+  accountId: string;
 }
 
 declare interface CreateFundingSourceOptions {
@@ -271,6 +275,7 @@ declare interface CreateTransactionProps {
   receiverId: string;
   receiverBankId: string;
   email: string;
+  transferUrl: string;
 }
 
 declare interface getTransactionsByBankIdProps {

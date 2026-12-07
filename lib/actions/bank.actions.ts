@@ -5,7 +5,8 @@ import { CountryCode } from "plaid";
 
 import { parseStringify } from "../utils";
 
-import { getBank, getBanks, getCurrentUser, getTransactionsByBankId } from "../data";
+import { getBank, getBanks, getCurrentUser, getTransactionsByBankId, updateTransactionStatus } from "../data";
+import { getTransferStatus } from "../dwolla";
 import { plaidClient } from "../plaid";
 
 // Server actions: each reads only the signed-in user's banks. Plaid helpers below are not exported.
@@ -24,7 +25,7 @@ export const getAccounts = async () => {
         const accountsResponse = await plaidClient.accountsGet({
           access_token: bank.accessToken,
         });
-        const accountData = accountsResponse.data.accounts[0];
+        const accountData = findAccount(accountsResponse.data.accounts, bank.accountId);
 
         // get institution info from plaid
         const institution = await getInstitution({
@@ -73,14 +74,16 @@ export const getAccount = async ({ bankRecordId }: getAccountProps) => {
     const accountsResponse = await plaidClient.accountsGet({
       access_token: bank.accessToken,
     });
-    const accountData = accountsResponse.data.accounts[0];
+    const accountData = findAccount(accountsResponse.data.accounts, bank.accountId);
 
     // get transfer transactions from supabase
     const transferTransactionsData = await getTransactionsByBankId({
       bankId: bank.id,
     });
 
-    const transferTransactions = transferTransactionsData.documents.map(
+    const transferRows = await Promise.all(transferTransactionsData.documents.map(refreshTransferStatus));
+
+    const transferTransactions = transferRows.map(
       (transferData: Transaction) => ({
         id: transferData.id,
         name: transferData.name!,
@@ -89,6 +92,7 @@ export const getAccount = async ({ bankRecordId }: getAccountProps) => {
         paymentChannel: transferData.channel,
         category: transferData.category,
         type: transferData.senderBankId === bank.id ? "debit" : "credit",
+        status: TRANSFER_STATUS_LABELS[transferData.status] ?? "Processing",
       })
     );
 
@@ -97,9 +101,10 @@ export const getAccount = async ({ bankRecordId }: getAccountProps) => {
       institutionId: accountsResponse.data.item.institution_id!,
     });
 
-    const transactions = await getTransactions({
+    const transactions = (await getTransactions({
       accessToken: bank.accessToken,
-    });
+      accountId: bank.accountId,
+    })) ?? [];
 
     const account = {
       id: accountData.account_id,
@@ -128,6 +133,37 @@ export const getAccount = async ({ bankRecordId }: getAccountProps) => {
   }
 };
 
+// One Plaid login can hold several accounts; each bank row stores which one it is.
+const findAccount = <T extends { account_id: string }>(accounts: T[], accountId: string) => {
+  const account = accounts.find((a) => a.account_id === accountId);
+  if (!account) throw new Error("Linked account is no longer available at the bank");
+  return account;
+};
+
+// Dwolla transfer statuses, as shown in the Status column.
+const TRANSFER_STATUS_LABELS: Record<string, string> = {
+  pending: "Processing",
+  processed: "Success",
+  failed: "Failed",
+  cancelled: "Cancelled",
+};
+
+// Asks Dwolla about transfers still pending and saves any change, so a failed transfer never shows as Success.
+// shortcut: checks on page load only; add Dwolla webhooks if statuses must update without a visit.
+const refreshTransferStatus = async (transaction: Transaction): Promise<Transaction> => {
+  if (transaction.status !== "pending" || !transaction.transferUrl) return transaction;
+  try {
+    const status = await getTransferStatus(transaction.transferUrl);
+    if (status && status !== transaction.status) {
+      await updateTransactionStatus({ id: transaction.id, status });
+      return { ...transaction, status };
+    }
+  } catch (error) {
+    console.error("Could not refresh transfer status", error);
+  }
+  return transaction;
+};
+
 // Get bank info
 const getInstitution = async ({
   institutionId,
@@ -149,6 +185,7 @@ const getInstitution = async ({
 // Get transactions
 const getTransactions = async ({
   accessToken,
+  accountId,
 }: getTransactionsProps) => {
   let hasMore = true;
   let cursor: string | undefined;
@@ -164,7 +201,8 @@ const getTransactions = async ({
 
       const data = response.data;
 
-      transactions.push(...data.added.map((transaction) => ({
+      // One Plaid login can hold several accounts; keep only this bank row's account.
+      transactions.push(...data.added.filter((transaction) => transaction.account_id === accountId).map((transaction) => ({
         id: transaction.transaction_id,
         name: transaction.name,
         paymentChannel: transaction.payment_channel,
@@ -173,6 +211,7 @@ const getTransactions = async ({
         accountId: transaction.account_id,
         amount: Math.abs(transaction.amount),
         pending: transaction.pending,
+        status: transaction.pending ? "Processing" : "Success",
         category: transaction.category?.[0] ?? "Other",
         date: transaction.date,
         image: transaction.logo_url ?? "",

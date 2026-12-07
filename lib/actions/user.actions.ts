@@ -4,7 +4,7 @@ import { CountryCode, ProcessorTokenCreateRequest, ProcessorTokenCreateRequestPr
 import { revalidatePath } from 'next/cache';
 
 import { USER_COLUMNS, createAdminClient, createSessionClient } from '../supabase';
-import { createBankAccount, getCurrentUser, getUserInfo } from '../data';
+import { createBankAccount, getBankByAccountId, getCurrentUser, getUserInfo } from '../data';
 import { encryptId, extractCustomerIdFromUrl, parseStringify } from '../utils';
 import { plaidClient } from '../plaid';
 import { addFundingSource, createDwollaCustomer, dwollaErrorToField } from '../dwolla';
@@ -94,7 +94,7 @@ export const createLinkToken = async () => {
     const response = await plaidClient.linkTokenCreate({
       user: { client_user_id: user.id },
       client_name: 'Tidewell',
-      products: ['auth'] as Products[],
+      products: ['auth', 'transactions'] as Products[],
       language: 'en',
       country_codes: ['US'] as CountryCode[],
     });
@@ -115,33 +115,39 @@ export const exchangePublicToken = async ({ publicToken }: exchangePublicTokenPr
     const itemId = response.data.item_id;
 
     const accountsResponse = await plaidClient.accountsGet({ access_token: accessToken });
-    const accountData = accountsResponse.data.accounts[0];
+    // Dwolla can only move money from checking and savings, so credit cards, loans etc. are skipped.
+    const accounts = accountsResponse.data.accounts.filter((account) => account.type === 'depository');
+    if (accounts.length === 0) throw new Error('No checking or savings account on this login');
 
-    // Processor token lets Dwolla move money from this Plaid account.
-    const request: ProcessorTokenCreateRequest = {
-      access_token: accessToken,
-      account_id: accountData.account_id,
-      processor: 'dwolla' as ProcessorTokenCreateRequestProcessorEnum,
-    };
-    const processorTokenResponse = await plaidClient.processorTokenCreate(request);
+    for (const accountData of accounts) {
+      // Re-linking a bank keeps the accounts already saved and adds only new ones.
+      if (await getBankByAccountId({ accountId: accountData.account_id })) continue;
 
-    const fundingSourceUrl = await addFundingSource({
-      dwollaCustomerId: user.dwollaCustomerId,
-      processorToken: processorTokenResponse.data.processor_token,
-      bankName: accountData.name,
-    });
-    if (!fundingSourceUrl) throw new Error('Error creating Dwolla funding source');
+      // Processor token lets Dwolla move money from this Plaid account.
+      const request: ProcessorTokenCreateRequest = {
+        access_token: accessToken,
+        account_id: accountData.account_id,
+        processor: 'dwolla' as ProcessorTokenCreateRequestProcessorEnum,
+      };
+      const processorTokenResponse = await plaidClient.processorTokenCreate(request);
 
-    const bank = await createBankAccount({
-      userId: user.id,
-      bankId: itemId,
-      accountId: accountData.account_id,
-      accessToken,
-      fundingSourceUrl,
-      sharableId: encryptId(accountData.account_id),
-    });
-    // account_id is unique, so linking the same account twice fails here.
-    if (!bank) throw new Error('Error saving bank account');
+      const fundingSourceUrl = await addFundingSource({
+        dwollaCustomerId: user.dwollaCustomerId,
+        processorToken: processorTokenResponse.data.processor_token,
+        bankName: accountData.name,
+      });
+      if (!fundingSourceUrl) throw new Error('Error creating Dwolla funding source');
+
+      const bank = await createBankAccount({
+        userId: user.id,
+        bankId: itemId,
+        accountId: accountData.account_id,
+        accessToken,
+        fundingSourceUrl,
+        sharableId: encryptId(accountData.account_id),
+      });
+      if (!bank) throw new Error('Error saving bank account');
+    }
 
     revalidatePath('/');
 

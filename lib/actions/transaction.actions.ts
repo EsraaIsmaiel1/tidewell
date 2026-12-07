@@ -76,6 +76,7 @@ export const transferFunds = async (input: TransferFundsParams): Promise<Transfe
     senderBankId: senderBank.id,
     receiverId: receiver.id,
     receiverBankId: receiverBank.id,
+    transferUrl,
   });
 
   revalidatePath('/');

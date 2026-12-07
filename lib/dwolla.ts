@@ -129,6 +129,12 @@ export const createTransfer = async ({
   }
 };
 
+// pending, processed, failed or cancelled.
+export const getTransferStatus = async (transferUrl: string): Promise<string | undefined> => {
+  const res = await dwollaClient.get(transferUrl);
+  return res.body?.status;
+};
+
 export const addFundingSource = async ({
   dwollaCustomerId,
   processorToken,

@@ -100,6 +100,18 @@ export const transactionCategoryStyles = {
     textColor: "text-[#027A48]",
     chipBackgroundColor: "bg-[#ECFDF3]",
   },
+  Failed: {
+    borderColor: "border-red-700",
+    backgroundColor: "bg-red-700",
+    textColor: "text-red-700",
+    chipBackgroundColor: "bg-inherit",
+  },
+  Cancelled: {
+    borderColor: "border-[#F2F4F7]",
+    backgroundColor: "bg-gray-500",
+    textColor: "text-[#344054]",
+    chipBackgroundColor: "bg-[#F2F4F7]",
+  },
   default: {
     borderColor: "",
     backgroundColor: "bg-tide-500",

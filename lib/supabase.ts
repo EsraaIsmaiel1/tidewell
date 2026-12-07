@@ -36,4 +36,4 @@ export const USER_COLUMNS =
 export const BANK_COLUMNS =
   'id, userId:user_id, bankId:bank_id, accountId:account_id, accessToken:access_token, fundingSourceUrl:funding_source_url, sharableId:sharable_id';
 export const TRANSACTION_COLUMNS =
-  'id, name, amount, channel, category, email, createdAt:created_at, senderId:sender_id, senderBankId:sender_bank_id, receiverId:receiver_id, receiverBankId:receiver_bank_id';
+  'id, name, amount, channel, category, email, createdAt:created_at, senderId:sender_id, senderBankId:sender_bank_id, receiverId:receiver_id, receiverBankId:receiver_bank_id, transferUrl:transfer_url, status';

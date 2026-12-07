@@ -97,7 +97,7 @@ You need Node.js 20.9 or newer, plus free sandbox accounts with Supabase, Plaid 
 
 2. **Set up Supabase**
    - Create a project.
-   - Run [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql) in its SQL editor, or `supabase db push` with the Supabase CLI.
+   - Run the files in [supabase/migrations](supabase/migrations) in order in its SQL editor, or `supabase db push` with the Supabase CLI.
    - Under Authentication → URL Configuration, set the Site URL to your app's address (`http://localhost:3000` locally). Confirmation emails link back to it.
    - For quicker local testing, you can turn off email confirmation under Authentication → Sign In / Providers → Email.
 
@@ -169,5 +169,5 @@ types/index.d.ts     shared types
 
 ## Known limitations
 
-- Plaid is fixed to the sandbox environment in [lib/plaid.ts](lib/plaid.ts); `PLAID_ENV` is not read yet.
+- Transfer statuses are refreshed from Dwolla when a page loads, not by webhooks.
 - There are no automated tests yet.
