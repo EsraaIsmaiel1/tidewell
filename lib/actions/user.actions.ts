@@ -4,7 +4,7 @@ import { CountryCode, ProcessorTokenCreateRequest, ProcessorTokenCreateRequestPr
 import { revalidatePath } from 'next/cache';
 
 import { USER_COLUMNS, createAdminClient, createSessionClient } from '../supabase';
-import { createBankAccount, getBankByAccountId, getCurrentUser, getUserInfo } from '../data';
+import { createBankAccount, getBankByFundingSourceUrl, getCurrentUser, getUserInfo } from '../data';
 import { encryptId, extractCustomerIdFromUrl, parseStringify } from '../utils';
 import { plaidClient } from '../plaid';
 import { addFundingSource, createDwollaCustomer, dwollaErrorToField } from '../dwolla';
@@ -122,9 +122,6 @@ export const exchangePublicToken = async ({ publicToken }: exchangePublicTokenPr
     if (accounts.length === 0) throw new Error('No checking or savings account on this login');
 
     for (const accountData of accounts) {
-      // Re-linking a bank keeps the accounts already saved and adds only new ones.
-      if (await getBankByAccountId({ accountId: accountData.account_id })) continue;
-
       // Processor token lets Dwolla move money from this Plaid account.
       const request: ProcessorTokenCreateRequest = {
         access_token: accessToken,
@@ -139,6 +136,9 @@ export const exchangePublicToken = async ({ publicToken }: exchangePublicTokenPr
         bankName: accountData.name,
       });
       if (!fundingSourceUrl) throw new Error('Error creating Dwolla funding source');
+
+      // Every Plaid link gives an account new ids, so a re-linked account is recognised by its Dwolla funding source.
+      if (await getBankByFundingSourceUrl({ fundingSourceUrl })) continue;
 
       const bank = await createBankAccount({
         userId: user.id,

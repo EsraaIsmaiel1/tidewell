@@ -86,6 +86,17 @@ export const getBankByAccountId = async ({ accountId }: getBankByAccountIdProps)
   return (data as unknown as Bank) ?? null;
 };
 
+export const getBankByFundingSourceUrl = async ({ fundingSourceUrl }: { fundingSourceUrl: string }): Promise<Bank | null> => {
+  const { data, error } = await createAdminClient()
+    .from('banks')
+    .select(BANK_COLUMNS)
+    .eq('funding_source_url', fundingSourceUrl)
+    .maybeSingle();
+
+  if (error) console.error('Error getting bank by funding source', error);
+  return (data as unknown as Bank) ?? null;
+};
+
 export const createTransaction = async (transaction: CreateTransactionProps) => {
   const { data, error } = await createAdminClient()
     .from('transactions')

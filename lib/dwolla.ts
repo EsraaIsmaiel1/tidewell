@@ -35,6 +35,11 @@ export const createFundingSource = async (
       })
       .then((res) => res.headers.get("location"));
   } catch (err) {
+    // This customer already added this bank account (same routing and account number), e.g. on an earlier link.
+    // Dwolla points to the existing funding source, so reuse it.
+    const body = (err as { body?: { code?: string; _links?: { about?: { href?: string } } } })?.body;
+    if (body?.code === "DuplicateResource" && body._links?.about?.href) return body._links.about.href;
+
     console.error("Creating a Funding Source Failed: ", err);
     throw err;
   }
