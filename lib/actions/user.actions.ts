@@ -115,8 +115,10 @@ export const exchangePublicToken = async ({ publicToken }: exchangePublicTokenPr
     const itemId = response.data.item_id;
 
     const accountsResponse = await plaidClient.accountsGet({ access_token: accessToken });
-    // Dwolla can only move money from checking and savings, so credit cards, loans etc. are skipped.
-    const accounts = accountsResponse.data.accounts.filter((account) => account.type === 'depository');
+    // Dwolla can only move money from checking and savings. Other depository subtypes (CDs) fail processorTokenCreate.
+    const accounts = accountsResponse.data.accounts.filter(
+      (account) => account.subtype === 'checking' || account.subtype === 'savings'
+    );
     if (accounts.length === 0) throw new Error('No checking or savings account on this login');
 
     for (const accountData of accounts) {
