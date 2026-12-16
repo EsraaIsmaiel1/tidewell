@@ -172,7 +172,38 @@ types/index.d.ts     shared types
 - Plaid access tokens never leave the server. SSNs are sent to Dwolla for verification and are not stored.
 - `transferFunds` checks the amount, that the sending bank is yours, and that the recipient's email matches the sharable ID before any money moves.
 
-## Known limitations
+## Known limitations and what's still missing
 
-- Transfer statuses are refreshed from Dwolla when a page loads, not by webhooks.
-- There are no automated tests yet.
+Last checked December 2026, after unlinking and reconnecting banks were added.
+
+**Setup needed before real users**
+
+- Password reset emails only reach your Supabase team's addresses until you set up custom SMTP (Authentication → Emails → SMTP settings).
+- The Sentry integration still points at the old repository name (`banking-app`), so builds warn that they can't find `tidewell`. Reconnect the repository in Sentry.
+- `app/api/sentry-example-api` is Sentry's sample route and can be deleted.
+
+**Transactions**
+
+- No search, filters or export (CSV) on Transaction history.
+- Every page load pulls the full transaction history from Plaid again. No sync cursor is saved, and Plaid's `modified` and `removed` updates are ignored, so edited or reversed bank transactions can show stale.
+- Categories come from Plaid's deprecated `category` field instead of `personal_finance_category`.
+- Balances and transactions are fetched from Plaid on every page load, so My banks takes a few seconds per bank.
+
+**Transfers**
+
+- Transfer statuses are refreshed from Dwolla when a page loads, not by webhooks, and there are no notifications (email or in-app) when a transfer settles or fails.
+- No saved recipients and no scheduled or recurring transfers.
+- No confirmation step before sending, and no daily or per-transfer limit beyond the form's format check.
+
+**Account**
+
+- You can't change your email address or delete your account.
+- Name and date of birth can't be edited, because Dwolla doesn't allow it on a verified customer.
+
+**Quality**
+
+- There are no automated tests yet. Password reset, profile, unlinking and reconnecting were checked by hand in sandbox.
+- Not checked by hand: finishing a reconnect inside Plaid's window, and a user with one working and one expired bank login.
+- After you remove a bank, keyboard focus goes back to the top of the page instead of the next card.
+- The Plaid script is loaded twice (by the sidebar and the mobile nav), which logs a console warning.
+- `npm audit` reports one high-severity zod issue that only clears with a breaking upgrade to zod 4.
