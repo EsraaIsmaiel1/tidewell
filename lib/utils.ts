@@ -171,21 +171,25 @@ export function decryptId(id: string) {
   return atob(id);
 }
 
-export const authFormSchema = (type: string) =>
-  z.object({
+export type AuthFormType = 'sign-in' | 'sign-up' | 'forgot-password' | 'reset-password';
+
+export const authFormSchema = (type: AuthFormType) => {
+  const signUp = type === 'sign-up';
+  return z.object({
     // sign up
-    firstName: type === 'sign-in' ? z.string().optional() : z.string().min(3),
-    lastName: type === 'sign-in' ? z.string().optional() : z.string().min(3),
-    address1: type === 'sign-in' ? z.string().optional() : z.string().max(50),
-    city: type === 'sign-in' ? z.string().optional() : z.string().max(50),
-    state: type === 'sign-in' ? z.string().optional() : z.string().min(2).max(2),
-    postalCode: type === 'sign-in' ? z.string().optional() : z.string().min(3).max(6),
-    dateOfBirth: type === 'sign-in' ? z.string().optional() : z.string().min(3),
-    ssn: type === 'sign-in' ? z.string().optional() : z.string().min(3),
-    // both
-    email: z.string().email(),
-    password: z.string().min(8),
+    firstName: signUp ? z.string().min(3) : z.string().optional(),
+    lastName: signUp ? z.string().min(3) : z.string().optional(),
+    address1: signUp ? z.string().max(50) : z.string().optional(),
+    city: signUp ? z.string().max(50) : z.string().optional(),
+    state: signUp ? z.string().min(2).max(2) : z.string().optional(),
+    postalCode: signUp ? z.string().min(3).max(6) : z.string().optional(),
+    dateOfBirth: signUp ? z.string().min(3) : z.string().optional(),
+    ssn: signUp ? z.string().min(3) : z.string().optional(),
+    // reset-password only asks for the new password; forgot-password only for the email
+    email: type === 'reset-password' ? z.string().optional() : z.string().email(),
+    password: type === 'forgot-password' ? z.string().optional() : z.string().min(8),
   });
+};
 
 // Clamps the page into range so a stale ?page= never shows an empty table.
 export function paginate<T>(items: T[], page: number, perPage = 10) {

@@ -4,7 +4,7 @@ import { FormControl, FormField, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
 import { Control, FieldPath } from 'react-hook-form';
 import { z } from 'zod';
-import { authFormSchema } from '@/lib/utils';
+import { authFormSchema, type AuthFormType } from '@/lib/utils';
 
 const formSchema = authFormSchema('sign-up');
 type FieldName = FieldPath<z.infer<typeof formSchema>>;
@@ -14,7 +14,7 @@ interface CustomInput {
   name: FieldName;
   label: string;
   placeholder: string;
-  formType: 'sign-in' | 'sign-up';
+  formType: AuthFormType;
 }
 
 // Lets browsers and password managers autofill each field (WCAG 1.3.5).
@@ -50,7 +50,7 @@ const CustomInput = ({ control, name, label, placeholder, formType }: CustomInpu
                   className="input-class pr-10"
                   type={isPassword && !showPassword ? 'password' : 'text'}
                   autoComplete={
-                    isPassword ? (formType === 'sign-up' ? 'new-password' : 'current-password') : undefined
+                    isPassword ? (formType === 'sign-in' ? 'current-password' : 'new-password') : undefined
                   }
                   {...fieldAttributes[name]}
                   {...field}

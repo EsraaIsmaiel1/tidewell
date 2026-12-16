@@ -2,6 +2,7 @@
 
 import { CountryCode, ProcessorTokenCreateRequest, ProcessorTokenCreateRequestProcessorEnum, Products } from 'plaid';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 
 import { USER_COLUMNS, createAdminClient, createSessionClient } from '../supabase';
 import { createBankAccount, getBankByFundingSourceUrl, getCurrentUser, getUserInfo } from '../data';
@@ -74,6 +75,33 @@ export const signUp = async ({
     // Never show raw service errors; Dwolla's validation messages are written for people, the rest are not.
     return dwollaErrorToField(error) ?? { error: "We couldn't create your account. Check your details and try again." };
   }
+};
+
+// Emails a recovery link that lands on /auth/callback, which signs the user in and opens /reset-password.
+export const requestPasswordReset = async ({ email }: { email: string }): Promise<{ error: string } | { notice: string }> => {
+  const supabase = await createSessionClient();
+  // Supabase only redirects to URLs on the project's allow list, so a forged Host header can't send the link elsewhere.
+  const origin = (await headers()).get('origin') ?? '';
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+  });
+  if (error) return { error: error.message };
+
+  // Same answer whether or not the email has an account, so emails can't be probed.
+  return { notice: `If ${email} has a Tidewell account, we sent it a link to reset your password.` };
+};
+
+// Needs the recovery session that /auth/callback set from the emailed link.
+export const updatePassword = async ({ password }: { password: string }): Promise<{ error: string } | { ok: true }> => {
+  if (typeof password !== 'string' || password.length < 8) return { error: 'Use at least 8 characters.' };
+
+  const supabase = await createSessionClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: 'Your reset link has expired. Request a new one.' };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+  return { ok: true };
 };
 
 export async function getLoggedInUser(): Promise<User | null> {

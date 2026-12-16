@@ -33,6 +33,7 @@ Link your bank accounts, see every balance and transaction in one calm place, an
 | | |
 | --- | --- |
 | 🔐 **Sign up and sign in** | Email and password through Supabase Auth. Sign-up also creates a Dwolla customer so you can send money. |
+| 🔑 **Password reset** | Forgot your password? Get an email link and choose a new one. |
 | 🏦 **Link banks** | Connect accounts through Plaid. Each one gets a sharable ID that others use to pay you. |
 | 📊 **Home** | Total balance, balance by bank, recent transactions per bank and top spending categories. |
 | 💳 **My banks** | Your linked accounts as cards, each with a one-click copy of its sharable ID. |
@@ -99,6 +100,7 @@ You need Node.js 20.9 or newer, plus free sandbox accounts with Supabase, Plaid 
    - Create a project.
    - Run the files in [supabase/migrations](supabase/migrations) in order in its SQL editor, or `supabase db push` with the Supabase CLI.
    - Under Authentication → URL Configuration, set the Site URL to your app's address (`http://localhost:3000` locally). Confirmation emails link back to it.
+   - On the same page, add `http://localhost:3000/auth/callback` (and your deployed address + `/auth/callback`) to Redirect URLs. Password reset emails link there.
    - For quicker local testing, you can turn off email confirmation under Authentication → Sign In / Providers → Email.
 
 3. **Set up Plaid**
