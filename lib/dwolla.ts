@@ -148,6 +148,11 @@ export const getTransferStatus = async (transferUrl: string): Promise<string | u
   return res.body?.status;
 };
 
+// Dwolla never deletes a funding source; it marks it removed so no new transfers can use it.
+export const removeFundingSource = async (fundingSourceUrl: string) => {
+  await dwollaClient.post(fundingSourceUrl, { removed: true });
+};
+
 export const addFundingSource = async ({
   dwollaCustomerId,
   processorToken,

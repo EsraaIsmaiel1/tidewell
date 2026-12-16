@@ -132,3 +132,29 @@ export const getTransactionsByBankId = async ({ bankId }: getTransactionsByBankI
   const documents = (data as unknown as Transaction[]) ?? [];
   return { total: documents.length, documents };
 };
+
+// Deletes a bank row. Transfers keep their rows; this side's bank id is set to null (migration 0003).
+export const deleteBank = async ({ id }: { id: string }) => {
+  const { error } = await createAdminClient().from('banks').delete().eq('id', id);
+  if (error) throw error;
+};
+
+// How many bank rows still use a Plaid login (one login can hold several accounts).
+export const countBanksForItem = async ({ bankId }: { bankId: string }) => {
+  const { count, error } = await createAdminClient()
+    .from('banks')
+    .select('id', { count: 'exact', head: true })
+    .eq('bank_id', bankId);
+  if (error) throw error;
+  return count ?? 0;
+};
+
+export const hasPendingTransfers = async ({ bankId }: { bankId: string }) => {
+  const { count, error } = await createAdminClient()
+    .from('transactions')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'pending')
+    .or(`sender_bank_id.eq.${bankId},receiver_bank_id.eq.${bankId}`);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+};

@@ -4,6 +4,7 @@ import BankCard from '@/components/BankCard';
 import HeaderBox from '@/components/HeaderBox';
 import LinkBankPrompt from '@/components/LinkBankPrompt';
 import PlaidLink from '@/components/PlaidLink';
+import UnlinkBankButton from '@/components/UnlinkBankButton';
 import { getAccounts } from '@/lib/actions/bank.actions';
 import { getLoggedInUser } from '@/lib/actions/user.actions';
 import { redirect } from 'next/navigation';
@@ -41,6 +42,7 @@ const MyBanks = async () => {
               {accountsData.map((account) => (
                 <li key={account.bankRecordId}>
                   <BankCard account={account} userName={loggedIn.name} />
+                  <UnlinkBankButton bankRecordId={account.bankRecordId} label={`${account.name} ending in ${account.mask}`} />
                 </li>
               ))}
             </ul>

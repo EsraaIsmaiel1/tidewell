@@ -79,8 +79,9 @@ declare type Transaction = {
   type: string;
   createdAt: string;
   channel: string;
-  senderBankId: string;
-  receiverBankId: string;
+  // Null once that side unlinked the bank.
+  senderBankId: string | null;
+  receiverBankId: string | null;
   // Dwolla status for transfers (pending, processed, failed, cancelled); a display label once mapped.
   status: string;
   transferUrl?: string | null;

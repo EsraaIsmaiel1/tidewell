@@ -5,8 +5,19 @@ import { CountryCode } from "plaid";
 
 import { parseStringify } from "../utils";
 
-import { getBank, getBanks, getCurrentUser, getTransactionsByBankId, updateTransactionStatus } from "../data";
-import { getTransferStatus } from "../dwolla";
+import { revalidatePath } from "next/cache";
+
+import {
+  countBanksForItem,
+  deleteBank,
+  getBank,
+  getBanks,
+  getCurrentUser,
+  getTransactionsByBankId,
+  hasPendingTransfers,
+  updateTransactionStatus,
+} from "../data";
+import { getTransferStatus, removeFundingSource } from "../dwolla";
 import { plaidClient } from "../plaid";
 
 // Server actions: each reads only the signed-in user's banks. Plaid helpers below are not exported.
@@ -131,6 +142,40 @@ export const getAccount = async ({ bankRecordId }: getAccountProps) => {
   } catch (error) {
     console.error("An error occurred while getting the account:", error);
   }
+};
+
+// Unlink one bank account: stop Dwolla using it, delete its row, and end the Plaid login once no row needs it.
+export const unlinkBank = async ({ bankRecordId }: { bankRecordId: string }): Promise<{ error?: string }> => {
+  const user = await getCurrentUser();
+  const bank = await getBank({ documentId: bankRecordId });
+  if (!user || !bank || bank.userId !== user.id) return { error: "Bank not found." };
+
+  try {
+    // A transfer still in flight needs its funding source until Dwolla settles it.
+    if (await hasPendingTransfers({ bankId: bank.id })) {
+      return { error: "This bank has a transfer still processing. Try again once it finishes." };
+    }
+
+    // Dwolla first: if it fails nothing has changed yet, so the user can simply retry.
+    await removeFundingSource(bank.fundingSourceUrl);
+    await deleteBank({ id: bank.id });
+  } catch (error) {
+    console.error("Could not unlink bank", error);
+    return { error: "We couldn't remove this bank. Try again in a minute." };
+  }
+
+  // The login can hold other accounts the user kept; only revoke the access token when none are left.
+  if ((await countBanksForItem({ bankId: bank.bankId }).catch(() => 1)) === 0) {
+    try {
+      await plaidClient.itemRemove({ access_token: bank.accessToken });
+    } catch (error) {
+      // The bank is already gone for the user; a leftover Plaid login only costs us, so log it.
+      console.error("Could not remove Plaid item", (error as { response?: { data?: unknown } })?.response?.data ?? error);
+    }
+  }
+
+  revalidatePath("/", "layout");
+  return {};
 };
 
 // One Plaid login can hold several accounts; each bank row stores which one it is.
