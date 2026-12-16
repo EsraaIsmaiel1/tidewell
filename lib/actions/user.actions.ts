@@ -8,7 +8,8 @@ import { USER_COLUMNS, createAdminClient, createSessionClient } from '../supabas
 import { createBankAccount, getBankByFundingSourceUrl, getCurrentUser, getUserInfo } from '../data';
 import { encryptId, extractCustomerIdFromUrl, parseStringify } from '../utils';
 import { plaidClient } from '../plaid';
-import { addFundingSource, createDwollaCustomer, dwollaErrorToField } from '../dwolla';
+import { addFundingSource, createDwollaCustomer, dwollaErrorToField, updateDwollaCustomerAddress } from '../dwolla';
+import { z } from 'zod';
 
 // Every export here is a server action the browser can call with any arguments.
 // Each one works only on the signed-in user from the session cookie.
@@ -102,6 +103,69 @@ export const updatePassword = async ({ password }: { password: string }): Promis
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
   return { ok: true };
+};
+
+// values echoes what was submitted, because React resets the form after every action.
+export type ProfileFormState = { error?: string; field?: string; notice?: string; values?: Record<string, string> };
+
+const addressSchema = z.object({
+  address1: z.string().trim().min(1, 'Enter your street address.').max(50, 'Use 50 characters or fewer.'),
+  city: z.string().trim().min(1, 'Enter your city.').max(50, 'Use 50 characters or fewer.'),
+  state: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, 'Use the 2-letter state code, like NY.'),
+  postalCode: z.string().trim().regex(/^\d{5}(-\d{4})?$/, 'Use a 5-digit ZIP code, like 11101.'),
+});
+
+// Dwolla holds the verified address used for transfers, so it is updated first and the profile only if that works.
+export const updateAddress = async (_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> => {
+  const user = await getCurrentUser();
+  if (!user) return { error: 'Your session has ended. Sign in again.' };
+
+  const values = Object.fromEntries(['address1', 'city', 'state', 'postalCode'].map((key) => [key, String(formData.get(key) ?? '')]));
+  const parsed = addressSchema.safeParse(values);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { error: issue.message, field: String(issue.path[0]), values };
+  }
+  const address = parsed.data;
+
+  try {
+    await updateDwollaCustomerAddress(user.dwollaCustomerUrl, address);
+  } catch (error) {
+    console.error('Error updating Dwolla address', error);
+    return { ...(dwollaErrorToField(error) ?? { error: "We couldn't update your address. Check it and try again." }), values };
+  }
+
+  const { error } = await createAdminClient()
+    .from('users')
+    .update({ address1: address.address1, city: address.city, state: address.state, postal_code: address.postalCode })
+    .eq('id', user.id);
+  if (error) {
+    console.error('Error saving address', error);
+    return { error: "We couldn't save your address. Try again in a minute.", values };
+  }
+
+  revalidatePath('/profile');
+  return { notice: 'Your address is updated.', values: address };
+};
+
+// Asks for the current password so someone at an unlocked computer can't take over the account.
+export const changePassword = async (_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> => {
+  const currentPassword = String(formData.get('currentPassword') ?? '');
+  const newPassword = String(formData.get('newPassword') ?? '');
+  if (!currentPassword) return { error: 'Enter your current password.', field: 'currentPassword' };
+  if (newPassword.length < 8) return { error: 'Use at least 8 characters.', field: 'newPassword' };
+  if (newPassword === currentPassword) return { error: 'Choose a password you are not using now.', field: 'newPassword' };
+
+  const supabase = await createSessionClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) return { error: 'Your session has ended. Sign in again.' };
+
+  const { error: wrongPassword } = await supabase.auth.signInWithPassword({ email: data.user.email, password: currentPassword });
+  if (wrongPassword) return { error: 'That is not your current password.', field: 'currentPassword' };
+
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) return { error: error.message, field: 'newPassword' };
+  return { notice: 'Your password is changed.' };
 };
 
 export async function getLoggedInUser(): Promise<User | null> {

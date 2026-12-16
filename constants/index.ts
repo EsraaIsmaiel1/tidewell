@@ -19,6 +19,11 @@ export const sidebarLinks = [
     route: "/payment-transfer",
     label: "Transfer funds",
   },
+  {
+    imgURL: "/icons/edit.svg",
+    route: "/profile",
+    label: "Profile and settings",
+  },
 ];
 
 export const topCategoryStyles = {

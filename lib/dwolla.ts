@@ -105,6 +105,14 @@ export const createDwollaCustomer = async (
   }
 };
 
+// Verified customers may change their address but not their name or date of birth.
+export const updateDwollaCustomerAddress = async (
+  customerUrl: string,
+  address: { address1: string; city: string; state: string; postalCode: string }
+) => {
+  await dwollaClient.post(customerUrl, address);
+};
+
 export const createTransfer = async ({
   sourceFundingSourceUrl,
   destinationFundingSourceUrl,
