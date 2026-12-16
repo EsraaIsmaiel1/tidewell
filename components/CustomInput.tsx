@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { FormControl, FormField, FormLabel, FormMessage } from './ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
 import { Control, FieldPath } from 'react-hook-form';
 import { z } from 'zod';
@@ -40,7 +40,9 @@ const CustomInput = ({ control, name, label, placeholder, formType }: CustomInpu
       control={control}
       name={name}
       render={({ field }) => (
-        <div className="form-item">
+        // FormItem gives each field its own id; without it every label and input share "undefined-form-item".
+        // Its default "grid gap-2" is replaced here so the layout matches .form-item.
+        <FormItem className="form-item flex flex-col gap-1.5">
           <FormLabel className="form-label">{label}</FormLabel>
           <div className="flex w-full flex-col">
             <div className="relative">
@@ -69,7 +71,7 @@ const CustomInput = ({ control, name, label, placeholder, formType }: CustomInpu
             </div>
             <FormMessage className="form-message mt-2" />
           </div>
-        </div>
+        </FormItem>
       )}
     />
   );
