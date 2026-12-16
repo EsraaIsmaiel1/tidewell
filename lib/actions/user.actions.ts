@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 
 import { USER_COLUMNS, createAdminClient, createSessionClient } from '../supabase';
-import { createBankAccount, getBankByFundingSourceUrl, getCurrentUser, getUserInfo } from '../data';
+import { createBankAccount, getBank, getBankByFundingSourceUrl, getCurrentUser, getUserInfo } from '../data';
 import { encryptId, extractCustomerIdFromUrl, parseStringify } from '../utils';
 import { plaidClient } from '../plaid';
 import { addFundingSource, createDwollaCustomer, dwollaErrorToField, updateDwollaCustomerAddress } from '../dwolla';
@@ -194,6 +194,27 @@ export const createLinkToken = async () => {
     return parseStringify({ linkToken: response.data.link_token }) as { linkToken: string };
   } catch (error) {
     console.error('Error creating link token', error);
+  }
+};
+
+// Link token for Plaid's update mode: the user signs in to their bank again and the login keeps its
+// access token and accounts, so nothing needs saving afterwards.
+export const createUpdateLinkToken = async ({ bankRecordId }: { bankRecordId: string }) => {
+  const user = await getCurrentUser();
+  const bank = await getBank({ documentId: bankRecordId });
+  if (!user || !bank || bank.userId !== user.id) return undefined;
+
+  try {
+    const response = await plaidClient.linkTokenCreate({
+      user: { client_user_id: user.id },
+      client_name: 'Tidewell',
+      access_token: bank.accessToken,
+      language: 'en',
+      country_codes: ['US'] as CountryCode[],
+    });
+    return { linkToken: response.data.link_token };
+  } catch (error) {
+    console.error('Error creating update link token', (error as { response?: { data?: unknown } })?.response?.data ?? error);
   }
 };
 

@@ -30,34 +30,26 @@ export const getAccounts = async () => {
 
     const banks = await getBanks({ userId: user.id });
 
-    const accounts = await Promise.all(
-      banks?.map(async (bank: Bank) => {
-        // get each account info from plaid
-        const accountsResponse = await plaidClient.accountsGet({
-          access_token: bank.accessToken,
-        });
-        const accountData = findAccount(accountsResponse.data.accounts, bank.accountId);
-
-        // get institution info from plaid
-        const institution = await getInstitution({
-          institutionId: accountsResponse.data.item.institution_id!,
-        });
-
-        const account = {
-          id: accountData.account_id,
-          availableBalance: accountData.balances.available!,
-          currentBalance: accountData.balances.current!,
-          institutionId: institution.institution_id,
-          name: accountData.name,
-          officialName: accountData.official_name,
-          mask: accountData.mask!,
-          type: accountData.type as string,
-          subtype: accountData.subtype! as string,
-          bankRecordId: bank.id,
-          sharableId: bank.sharableId,
-        };
-
-        return account;
+    // A bank whose login expired is left out of `data` and listed in `reconnect` (once per Plaid login),
+    // so the other banks still load and the user can fix the expired one.
+    const reconnect: ReconnectBank[] = [];
+    const results = await Promise.all(
+      banks.map(async (bank: Bank) => {
+        try {
+          return await getAccountSummary(bank);
+        } catch (error) {
+          if (plaidErrorCode(error) !== "ITEM_LOGIN_REQUIRED") throw error;
+          if (!reconnect.some((r) => r.itemId === bank.bankId)) {
+            reconnect.push({ itemId: bank.bankId, bankRecordId: bank.id, institutionName: "" });
+          }
+          return null;
+        }
+      })
+    );
+    const accounts = results.filter((account) => account !== null);
+    await Promise.all(
+      reconnect.map(async (r) => {
+        r.institutionName = await getInstitutionName(banks.find((b) => b.id === r.bankRecordId)!.accessToken);
       })
     );
 
@@ -66,7 +58,7 @@ export const getAccounts = async () => {
       return total + account.currentBalance;
     }, 0);
 
-    return parseStringify({ data: accounts, totalBanks, totalCurrentBalance });
+    return parseStringify({ data: accounts, totalBanks, totalCurrentBalance, reconnect });
   } catch (error) {
     console.error("An error occurred while getting the accounts:", error);
   }
@@ -176,6 +168,42 @@ export const unlinkBank = async ({ bankRecordId }: { bankRecordId: string }): Pr
 
   revalidatePath("/", "layout");
   return {};
+};
+
+// One bank row's balance card details, from Plaid.
+const getAccountSummary = async (bank: Bank) => {
+  const accountsResponse = await plaidClient.accountsGet({ access_token: bank.accessToken });
+  const accountData = findAccount(accountsResponse.data.accounts, bank.accountId);
+  const institution = await getInstitution({ institutionId: accountsResponse.data.item.institution_id! });
+
+  return {
+    id: accountData.account_id,
+    availableBalance: accountData.balances.available!,
+    currentBalance: accountData.balances.current!,
+    institutionId: institution.institution_id,
+    name: accountData.name,
+    officialName: accountData.official_name,
+    mask: accountData.mask!,
+    type: accountData.type as string,
+    subtype: accountData.subtype! as string,
+    bankRecordId: bank.id,
+    sharableId: bank.sharableId,
+  };
+};
+
+// Plaid's AxiosError keeps the reason in response.data.error_code.
+const plaidErrorCode = (error: unknown) =>
+  (error as { response?: { data?: { error_code?: string } } })?.response?.data?.error_code;
+
+// /item/get still answers for a login that needs reconnecting, so the banner can name the bank.
+const getInstitutionName = async (accessToken: string) => {
+  try {
+    const { data } = await plaidClient.itemGet({ access_token: accessToken });
+    const institution = data.item.institution_id && (await getInstitution({ institutionId: data.item.institution_id }));
+    return institution?.name ?? "Your bank";
+  } catch {
+    return "Your bank";
+  }
 };
 
 // One Plaid login can hold several accounts; each bank row stores which one it is.

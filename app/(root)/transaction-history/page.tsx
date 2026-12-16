@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { BankDropdown } from '@/components/BankDropdown';
 import HeaderBox from '@/components/HeaderBox';
 import LinkBankPrompt from '@/components/LinkBankPrompt';
+import ReconnectBanks from '@/components/ReconnectBanks';
 import { Pagination } from '@/components/Pagination';
 import TransactionsTable from '@/components/TransactionsTable';
 import { getAccount, getAccounts } from '@/lib/actions/bank.actions';
@@ -36,12 +37,14 @@ const TransactionHistory = async ({ searchParams }: SearchParamProps) => {
         )}
       </div>
 
+      <ReconnectBanks banks={accounts?.reconnect} />
+
       {!accounts ? (
         <p role="alert" className="text-16 rounded-xl border border-gray-200 p-6 text-destructive">
           We couldn&apos;t load your accounts. Try again in a minute.
         </p>
       ) : !selected ? (
-        <LinkBankPrompt text="Connect a bank account to see its transactions here." />
+        accounts.reconnect.length === 0 && <LinkBankPrompt text="Connect a bank account to see its transactions here." />
       ) : !details ? (
         <p role="alert" className="text-16 rounded-xl border border-gray-200 p-6 text-destructive">
           We couldn&apos;t load this account from your bank. Try again in a minute.

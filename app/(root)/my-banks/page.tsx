@@ -4,6 +4,7 @@ import BankCard from '@/components/BankCard';
 import HeaderBox from '@/components/HeaderBox';
 import LinkBankPrompt from '@/components/LinkBankPrompt';
 import PlaidLink from '@/components/PlaidLink';
+import ReconnectBanks from '@/components/ReconnectBanks';
 import UnlinkBankButton from '@/components/UnlinkBankButton';
 import { getAccounts } from '@/lib/actions/bank.actions';
 import { getLoggedInUser } from '@/lib/actions/user.actions';
@@ -26,12 +27,17 @@ const MyBanks = async () => {
           subtext="Your linked banks. Share a card's ID so other Tidewell users can send you money."
         />
 
+        <ReconnectBanks banks={accounts?.reconnect} />
+
         {!accounts ? (
           <p role="alert" className="text-16 rounded-xl border border-gray-200 p-6 text-destructive">
             We couldn&apos;t load your accounts. Try again in a minute.
           </p>
         ) : accountsData.length === 0 ? (
-          <LinkBankPrompt text="Connect a bank account to see it here and get an ID others can send money to." />
+          // Every bank needs reconnecting: the banner above covers it.
+          accounts.reconnect.length === 0 && (
+            <LinkBankPrompt text="Connect a bank account to see it here and get an ID others can send money to." />
+          )
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">

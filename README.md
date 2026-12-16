@@ -38,6 +38,7 @@ Link your bank accounts, see every balance and transaction in one calm place, an
 | 📊 **Home** | Total balance, balance by bank, recent transactions per bank and top spending categories. |
 | 💳 **My banks** | Your linked accounts as cards, each with a one-click copy of its sharable ID. |
 | 🧾 **Transaction history** | Every transaction on an account, 10 per page, with status and category. |
+| 🔁 **Reconnect a bank** | When a bank login expires, the other banks keep working and a banner offers to reconnect it through Plaid's update mode, keeping its accounts and history. |
 | 🔌 **Unlink a bank** | Remove a linked account from My banks. Tidewell stops it in Dwolla and ends the Plaid login once no account needs it. Past transfers stay in the other person's history. |
 | 👤 **Profile and settings** | See your details, update your address (kept in step with Dwolla) and change your password. |
 | 💸 **Transfer funds** | Send money with the recipient's email and sharable ID; every detail is checked on the server first. |

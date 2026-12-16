@@ -65,6 +65,13 @@ declare type Account = {
   sharableId: string;
 };
 
+// A Plaid login that needs the user to sign in to their bank again (Plaid's ITEM_LOGIN_REQUIRED).
+declare type ReconnectBank = {
+  itemId: string;
+  bankRecordId: string; // any bank row on that login; the server looks the login up from it
+  institutionName: string;
+};
+
 declare type Transaction = {
   id: string;
   name: string;

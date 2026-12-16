@@ -1,5 +1,6 @@
 import HeaderBox from '@/components/HeaderBox';
 import LinkBankPrompt from '@/components/LinkBankPrompt';
+import ReconnectBanks from '@/components/ReconnectBanks';
 import RecentTransactions from '@/components/RecentTransactions';
 import RightSidebar from '@/components/RightSidebar';
 import TotalBalanceBox from '@/components/TotalBalanceBox';
@@ -41,12 +42,17 @@ const Home = async ({ searchParams }: SearchParamProps) => {
           )}
         </header>
 
+        <ReconnectBanks banks={accounts?.reconnect} />
+
         {!accounts ? (
           <p role="alert" className="text-16 rounded-xl border border-gray-200 p-6 text-destructive">
             We couldn&apos;t load your accounts. Try again in a minute.
           </p>
         ) : !selected ? (
-          <LinkBankPrompt text="Connect a bank account to see your balances and recent transactions here." />
+          // Every bank needs reconnecting: the banner above says so, "link your first bank" would be wrong.
+          accounts.reconnect.length === 0 && (
+            <LinkBankPrompt text="Connect a bank account to see your balances and recent transactions here." />
+          )
         ) : (
           <RecentTransactions
             accounts={accountsData}
